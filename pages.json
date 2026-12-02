@@ -73,5 +73,63 @@
       "高频听力测试",
       "蚊音测试"
     ]
+  },
+  {
+    "slug": "stop-at-ten",
+    "name": "Stop at Ten",
+    "type": "toy",
+    "status": "live",
+    "description": "The stop the timer at 10 seconds game: a red stopwatch display runs up from 0.00 and you hit the big button to stop it at exactly 10.00. Also 5.00 and 1.00, a blind mode, and a receipt link to challenge a friend.",
+    "keywords": [
+      "stop the timer at 10 seconds game",
+      "stop the timer at exactly 10 seconds",
+      "10 second stopwatch game",
+      "10 second challenge",
+      "stopwatch game online",
+      "stop the clock at 10",
+      "stop the timer at 5 seconds",
+      "stop the stopwatch at 1 second"
+    ],
+    "title": "Stop the Timer at 10 Seconds Game",
+    "title_zh": "秒表挑战十秒：10秒挑战·掐秒表游戏",
+    "description_zh": "秒表挑战十秒的网页版：红色数码管从 0.00 往上跑，拍一下按钮，停在 10.00 整才算赢。还有 5 秒、1 秒、盲拍，停完出一张成绩小票，发链接给朋友比一比。",
+    "keywords_zh": [
+      "秒表挑战十秒",
+      "10秒挑战",
+      "掐秒表游戏",
+      "手机秒表挑战",
+      "秒表挑战",
+      "10秒挑战机",
+      "掐秒表1.00秒"
+    ]
+  },
+  {
+    "slug": "acre-size",
+    "name": "How Big Is an Acre",
+    "type": "essay",
+    "status": "live",
+    "description": "1 acre is 43,560 sq ft (4,046.86 m²): a square 208.7 ft on each side, about 0.76 of an American football field. Pick any area in acres, hectares, m², sq ft or 亩 and see it drawn to scale next to football fields, tennis courts and parking spaces.",
+    "keywords": [
+      "how big is an acre visually",
+      "what does an acre look like",
+      "how big is an acre compared to a football field",
+      "how big is half an acre",
+      "how big is a quarter acre lot",
+      "hectare vs acre",
+      "how big is a hectare visually",
+      "acres to square feet"
+    ],
+    "title": "How Big Is an Acre? See It to Scale, Next to a Football Field",
+    "title_zh": "一亩地有多大？按真实比例画给你看",
+    "description_zh": "1 亩 = 666.67 平方米，约 1.6 个篮球场，画成正方形边长 25.82 米；1 公顷 = 15 亩。选一个面积（亩、分、公顷、平方米、英亩），看它按比例画成草地，旁边摆着篮球场、足球场和停车位。",
+    "keywords_zh": [
+      "一亩地有多大",
+      "一亩地有多大参照物",
+      "一亩地相当于几个篮球场",
+      "一亩三分地是多大",
+      "一公顷有多大",
+      "一公顷等于多少亩",
+      "一亩是多少平方米"
+    ]
   }
 ]
