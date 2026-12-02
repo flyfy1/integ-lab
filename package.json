@@ -6,7 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "check": "node tools/check.mjs",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "build": "node tools/build-seo.mjs && node tools/check.mjs --dist",
     "new": "node tools/new-page.mjs"
   }

@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 24
       - run: node tools/check.mjs
-      - run: node --test test/
+      - run: node --test 'test/*.test.mjs'
       - run: node tools/build-seo.mjs
       - run: node tools/check.mjs --dist
       - name: Publish dist to gh-pages
