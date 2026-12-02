@@ -1994,12 +1994,38 @@
         }, 250)
     })
   }
+  function shareHere(url) {
+    var nav = navigator
+    var done = function (method) {
+      lab.track('share_done', { method: method, hop: 1, from: 'maker' })
+      return method
+    }
+    if (typeof nav.share === 'function')
+      return nav.share({ title: document.title, text: T.sayGot, url: url }).then(
+        function () {
+          return done('native')
+        },
+        function () {
+          return null
+        },
+      )
+    if (nav.clipboard && nav.clipboard.writeText)
+      return nav.clipboard.writeText(T.sayGot + ' ' + url).then(
+        function () {
+          return done('copy')
+        },
+        function () {
+          return null
+        },
+      )
+    return Promise.resolve(null)
+  }
   function openShare() {
     if (!lastLink) return
     statusEl.textContent = ''
-    lab
-      .share({ title: document.title, text: T.sayGot, hash: lastLink.hash, from: 'maker' })
-      .then(function (how) {
+    // an older cached kit.js has no hash support in share(): then share the field's link here
+    var sent = lab.link ? lab.share({ title: document.title, text: T.sayGot, hash: lastLink.hash, from: 'maker' }) : shareHere(linkEl.value)
+    sent.then(function (how) {
         if (how === 'copy') statusEl.textContent = T.copied
         else if (how === 'native') statusEl.textContent = T.shared
       })
