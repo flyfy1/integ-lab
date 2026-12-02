@@ -299,6 +299,16 @@ test('utm_source passes through only when whitelisted', () => {
   assert.equal(events(other.w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/')
 })
 
+test('?from=<site> from an older site: portal_arrive once, from taken out of the address bar', () => {
+  const { w } = load({ search: '?from=knock&utm_source=hn' })
+  assert.deepEqual(events(w, 'portal_arrive').map((e) => e[2]), [{ from: 'knock', to: 'demo', send_to: GA }])
+  assert.deepEqual(w._replaced, ['/demo/?utm_source=hn'])
+  assert.equal(events(w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/?utm_source=hn&utm_medium=community')
+  const bad = load({ search: '?from=Some%20Text%20%3Cx%3E' })
+  assert.equal(events(bad.w, 'portal_arrive').length, 0)
+  assert.deepEqual(bad.w._replaced, ['/demo/'])
+})
+
 test('cross-link clicks send portal_go', () => {
   const { w } = load()
   const a = new El('a')

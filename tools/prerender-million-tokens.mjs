@@ -1,14 +1,15 @@
 // Prerenders million-tokens/index.html (en) and million-tokens/zh/index.html (zh-CN): the default 1M state,
-// the static table, the FAQ (+ FAQPage JSON-LD), "How we estimate", hreflang, and the whole zh <head>
-// (the shared build fills only <slug>/index.html). Every number comes from million-tokens/convert.js, so the
-// text without JS, the live page and the tests agree. Regions are <!--mt:name-->…<!--/mt:name-->.
-// usage: node tools/prerender-million-tokens.mjs          rewrite both files
-//        node tools/prerender-million-tokens.mjs --check  exit 1 if either file is out of date
+// the static table, the FAQ (+ FAQPage JSON-LD), "How we estimate" and the en hreflang; and writes the zh
+// search fields description_zh / keywords_zh into pages.json (the shared build makes the zh <head> from them).
+// Every number comes from million-tokens/convert.js, so the text without JS, the live page, the zh head and the
+// tests agree. Regions are <!--mt:name-->…<!--/mt:name-->.
+// usage: node tools/prerender-million-tokens.mjs          rewrite the two pages and pages.json
+//        node tools/prerender-million-tokens.mjs --check  exit 1 if any of them is out of date
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
-import { ROOT, readPages, esc } from './lib.mjs'
+import { ROOT, readPages } from './lib.mjs'
 import { ORIGIN, SITE_NAME } from './site.mjs'
 
 const require = createRequire(import.meta.url)
@@ -44,55 +45,6 @@ export function zhMeta(MT, page = {}) {
   }
 }
 
-function zhHead(MT, page) {
-  const m = zhMeta(MT, page)
-  const ld = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      { '@type': 'Organization', '@id': 'https://integ.life/#org', name: 'Integ Life', url: 'https://integ.life/' },
-      { '@type': 'WebSite', '@id': `${ORIGIN}/#site`, name: SITE_NAME, url: `${ORIGIN}/` },
-      {
-        '@type': 'WebApplication',
-        '@id': `${URL_ZH}#main`,
-        name: m.ogTitle,
-        url: URL_ZH,
-        description: m.description,
-        keywords: m.keywords.join(', '),
-        isPartOf: { '@id': `${ORIGIN}/#site` },
-        inLanguage: 'zh-CN',
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any (web browser)',
-        isAccessibleForFree: true,
-        offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
-        publisher: { '@id': 'https://integ.life/#org' },
-      },
-    ],
-  }
-  return [
-    `<title>${esc(m.title)}</title>`,
-    `<meta name="description" content="${esc(m.description)}" />`,
-    `<meta name="keywords" content="${esc(m.keywords.join(', '))}" />`,
-    `<meta name="robots" content="index, follow, max-image-preview:large" />`,
-    `<link rel="canonical" href="${URL_ZH}" />`,
-    hreflang(),
-    `<link rel="sitemap" type="application/xml" href="/sitemap.xml" />`,
-    // GA: same page name as the en page (title "Lab · Million Tokens"), its own path
-    `<meta name="lab:slug" content="${SLUG}" />`,
-    `<meta name="lab:name" content="${esc(page.name)}" />`,
-    `<meta name="lab:path" content="/${SLUG}/zh/" />`,
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:locale" content="zh_CN" />`,
-    `<meta property="og:site_name" content="${SITE_NAME}" />`,
-    `<meta property="og:title" content="${esc(m.ogTitle)}" />`,
-    `<meta property="og:description" content="${esc(m.description)}" />`,
-    `<meta property="og:url" content="${URL_ZH}" />`,
-    `<meta name="twitter:card" content="summary" />`,
-    `<meta name="twitter:title" content="${esc(m.ogTitle)}" />`,
-    `<meta name="twitter:description" content="${esc(m.description)}" />`,
-    `<script type="application/ld+json">\n${JSON.stringify(ld, null, 2).replace(/</g, '\\u003c')}\n</script>`,
-  ].join('\n    ')
-}
-
 function regions(MT, lang, page) {
   const basis = lang === 'zh' ? 'zh' : 'en'
   const n = MT.DEFAULT_N
@@ -109,8 +61,7 @@ function regions(MT, lang, page) {
     faqld: MT.faqJSONLD(lang),
     method: MT.methodHTML(lang),
   }
-  if (lang === 'zh') r.head = zhHead(MT, page)
-  else r.hreflang = hreflang()
+  if (lang === 'en') r.hreflang = hreflang()
   return r
 }
 
@@ -123,12 +74,19 @@ export function fill(html, r) {
   return html
 }
 
-/** { en: { file, now, want }, zh: { … } } */
+/** { en: { file, now, want }, zh: { … }, pages: { … } } */
 export function render() {
   const MT = loadMT()
-  const page = readPages().find((p) => p.slug === SLUG)
+  const pages = readPages()
+  const page = pages.find((p) => p.slug === SLUG)
   if (!page) throw new Error(`${SLUG} is not in pages.json`)
   const out = {}
+  // pages.json: the zh description and keywords (title_zh is written by hand there)
+  const m = zhMeta(MT, page)
+  const pf = join(ROOT, 'pages.json')
+  const now = readFileSync(pf, 'utf8')
+  const next = pages.map((p) => (p.slug === SLUG ? { ...p, description_zh: m.description, keywords_zh: m.keywords } : p))
+  out.pages = { file: pf, now, want: JSON.stringify(next, null, 2) + '\n' }
   for (const [lang, file] of [
     ['en', join(DIR, 'index.html')],
     ['zh', join(DIR, 'zh', 'index.html')],

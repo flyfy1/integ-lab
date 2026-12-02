@@ -1,8 +1,9 @@
 // pages.json loading and validation, shared by build-seo.mjs, check.mjs and new-page.mjs.
 import { readFileSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { FIELDS, TYPES, STATUSES, PUBLISHED, SLUG, RESERVED } from './site.mjs'
+import { FIELDS, TYPES, STATUSES, PUBLISHED, SLUG, RESERVED, LANGS } from './site.mjs'
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
@@ -30,6 +31,11 @@ export function validatePages(pages, root = ROOT) {
       errs.push(`${at}: description must be a full sentence, 20-300 characters`)
     for (const k of ['title', 'title_zh'])
       if (k in p && (typeof p[k] !== 'string' || !p[k].trim() || p[k].length > 100)) errs.push(`${at}: ${k} must be 1-100 characters`)
+    for (const k of ['description_zh'])
+      if (k in p && (typeof p[k] !== 'string' || p[k].length < 10 || p[k].length > 300)) errs.push(`${at}: ${k} must be a full sentence, 10-300 characters`)
+    for (const k of ['keywords_zh'])
+      if (k in p && (!Array.isArray(p[k]) || !p[k].length || p[k].some((x) => typeof x !== 'string' || !x.trim())))
+        errs.push(`${at}: ${k} must be a non-empty list of strings`)
     if (!Array.isArray(p.keywords) || !p.keywords.length || p.keywords.some((k) => typeof k !== 'string' || !k.trim()))
       errs.push(`${at}: keywords must be a non-empty list of strings`)
     if (PUBLISHED.includes(p.status) && SLUG.test(p.slug || '')) {
@@ -38,6 +44,13 @@ export function validatePages(pages, root = ROOT) {
       else {
         const html = readFileSync(f, 'utf8')
         for (const m of ['<!--lab:head-->', '<!--lab:next-->', 'src="/kit.js"']) if (!html.includes(m)) errs.push(`${at}: ${p.slug}/index.html lacks ${m}`)
+      }
+      // a language version with <!--lab:head--> gets its head from the build: it needs title_<lang>, description_<lang>, keywords_<lang>
+      for (const l of Object.keys(LANGS)) {
+        const lf = join(root, p.slug, l, 'index.html')
+        if (!existsSync(lf) || !readFileSync(lf, 'utf8').includes('<!--lab:head-->')) continue
+        for (const k of [`title_${l}`, `description_${l}`, `keywords_${l}`])
+          if (!(k in p)) errs.push(`${at}: ${p.slug}/${l}/index.html has <!--lab:head--> but pages.json has no ${k}`)
       }
     }
   })
@@ -52,3 +65,24 @@ export function loadPages(root = ROOT) {
 }
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
+// ---- cache-busting: local scripts and stylesheets are referenced as <file>?v=<hash of its content> in dist ----
+
+/** First 10 hex digits of the SHA-256 of a file's bytes. */
+export const hashFile = (f) => createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 10)
+
+// src="…js" / href="…css" that point at this site (absolute path or relative), with an optional ?v= already there
+const ASSET = /(\s(?:src|href)=")((?![a-z][a-z0-9+.-]*:|\/\/)[^"?#]+\.(?:js|css))(?:\?v=([0-9a-f]*))?"/gi
+
+/** Local .js/.css references in an HTML file: [{ ref, file, v }] (file: where it resolves inside root). */
+export function assetRefs(html, htmlFile, root) {
+  return [...html.matchAll(ASSET)].map((m) => ({ ref: m[2], file: m[2].startsWith('/') ? join(root, m[2]) : join(dirname(htmlFile), m[2]), v: m[3] }))
+}
+
+/** The HTML with every local .js/.css reference that resolves to a file in root versioned as ?v=<hash>. */
+export function versionAssets(html, htmlFile, root) {
+  return html.replace(ASSET, (all, pre, ref) => {
+    const f = ref.startsWith('/') ? join(root, ref) : join(dirname(htmlFile), ref)
+    return existsSync(f) ? `${pre}${ref}?v=${hashFile(f)}"` : all
+  })
+}

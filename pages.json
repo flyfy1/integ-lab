@@ -17,7 +17,17 @@
       "how many tokens is the bible"
     ],
     "title": "1 Million Tokens to Words, Pages and Books",
-    "title_zh": "100万token是多少字？一百万 token 有多大"
+    "title_zh": "100万token是多少字？一百万 token 有多大",
+    "description_zh": "100万 token 约 100 万个汉字（不同模型 50 万–200 万），约 1,250 页、1.4 部《红楼梦》、3 MB；英文约 75 万个词。选一个 token 数，看它是多少字、多少页、几本书、多少行代码。",
+    "keywords_zh": [
+      "100万token是多少字",
+      "100万token相当于多少汉字",
+      "token换算汉字",
+      "一个token多少字",
+      "token换算器",
+      "上下文窗口1m是多少",
+      "100万token是多少mb"
+    ]
   },
   {
     "slug": "scratch-reveal",

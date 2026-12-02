@@ -137,8 +137,9 @@ test('static text: answer, table, FAQ and JSON-LD are in the HTML; no model name
     assert.ok(!/\$\s?\d/.test(html), 'no prices')
   }
   assert.ok(en.now.includes(MT.esc(MT.answer('en'))))
-  assert.ok(zh.now.includes('hreflang="zh-CN"') && en.now.includes('hreflang="zh-CN"'))
-  assert.ok(zh.now.includes('<meta name="lab:name" content="Million Tokens" />'))
+  assert.ok(en.now.includes('hreflang="zh-CN"'))
+  // the zh head (hreflang, lab:name, …) comes from the shared build: test/build.test.mjs
+  assert.ok(zh.now.includes('<!--lab:head-->'))
 })
 
 test('pages.json description quotes the computed numbers', () => {

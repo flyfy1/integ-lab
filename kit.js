@@ -10,6 +10,8 @@
  *   - share(): system share sheet, else copy link. The link carries r=<n|c><hop> so the visit it brings back
  *     can be counted (shared_landing).
  *   - Cross-link clicks: any <a data-portal="<enum>" data-pos="<n>"> sends portal_go.
+ *   - Arrivals from the older sites' lab links (?from=<site>, e.g. ?from=knock): portal_arrive {from, to}, once per
+ *     session; `from` is taken out of the address bar (the referrer origin is kept as usual).
  *   - Internal visits: open any page once with ?internal=1 and this device stops sending, for the whole
  *     domain (?internal=0 undoes it).
  *   - Per-page local storage under "lab:<slug>:"; only the internal flag ("lab:internal") is shared.
@@ -75,6 +77,7 @@
   // ---- query: internal switch, share landing, utm source; take ours out of the address bar ----
   var landing = null
   var utm = ''
+  var arrived = ''
   try {
     var q = new w.URLSearchParams(loc.search)
     var strip = false
@@ -87,6 +90,12 @@
     if (m) landing = { src: SHARE_SRC[m[1]], hop: Number(m[2]) }
     if (q.has('r')) {
       q.delete('r')
+      strip = true
+    }
+    if (q.has('from')) {
+      var fr = (q.get('from') || '').toLowerCase()
+      if (ENUM.test(fr)) arrived = fr
+      q.delete('from')
       strip = true
     }
     var u = (q.get('utm_source') || '').toLowerCase()
@@ -185,6 +194,7 @@
   if (visit >= 2 && lastDay !== day) track('comeback', { visit_n: visit })
 
   if (landing && firstInSession('landing')) track('shared_landing', { src: landing.src, hop: landing.hop })
+  if (arrived && firstInSession('arrive')) track('portal_arrive', { from: arrived, to: slug })
 
   // ---- reactions (好玩 / 没意思) ----
   // labels follow the page's <html lang>; the browser language only when the page does not say

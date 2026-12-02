@@ -1,11 +1,12 @@
 // Repo checks, run in CI before and after the build.
 //   node tools/check.mjs          syntax of kit.js and tools, pages.json, privacy/secret scan of the source
-//   node tools/check.mjs --dist   the same, plus the built dist/: JSON-LD parses, SEO files present, no draft pages
+//   node tools/check.mjs --dist   the same, plus the built dist/: JSON-LD parses, SEO files present, no draft pages,
+//                                 every local script/stylesheet referenced as <file>?v=<its content hash>, IndexNow key file
 // Extra private patterns (one regex per line) can be given in a file outside the repo: LAB_PRIVATE_PATTERNS=/path/to/file
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { ROOT, readPages, validatePages } from './lib.mjs'
+import { ROOT, readPages, validatePages, assetRefs, hashFile } from './lib.mjs'
 import { LISTED, PUBLISHED, LANGS } from './site.mjs'
 
 const errs = []
@@ -40,6 +41,10 @@ try {
   errs.push(`pages.json: ${e.message}`)
 }
 
+// IndexNow key (public by design): 8-128 hex characters
+const KEY = existsSync(join(ROOT, 'indexnow.key')) ? readFileSync(join(ROOT, 'indexnow.key'), 'utf8').trim() : ''
+if (!/^[0-9a-f]{8,128}$/.test(KEY)) errs.push('indexnow.key: missing or not 8-128 lowercase hex characters')
+
 // 3. privacy and secrets: no personal or internal details in a public repo
 const PATTERNS = [
   [/[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com)[A-Za-z0-9.-]+\.[a-z]{2,}/, 'email address'],
@@ -64,11 +69,18 @@ for (const f of scanned) {
 // 4. the built site
 if (process.argv.includes('--dist')) {
   const D = join(ROOT, 'dist')
-  for (const f of ['index.html', 'kit.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'CNAME', '404.html', '.nojekyll'])
+  // kit.js stays at its plain path too, for pages cached before versioned references
+  for (const f of ['index.html', 'kit.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'CNAME', '404.html', '.nojekyll', 'build.txt', `${KEY}.txt`])
     if (!existsSync(join(D, f))) errs.push(`dist: ${f} missing`)
+  if (KEY && existsSync(join(D, `${KEY}.txt`)) && readFileSync(join(D, `${KEY}.txt`), 'utf8').trim() !== KEY) errs.push('dist: IndexNow key file does not hold the key')
   for (const f of walk(D).filter((f) => f.endsWith('.html'))) {
     const html = readFileSync(f, 'utf8')
     if (html.includes('<!--lab:')) errs.push(`dist: ${relative(D, f)} still has a lab marker`)
+    // cache-busting: a new page must never run with a cached old kit.js (or page.js, style.css)
+    for (const a of assetRefs(html, f, D)) {
+      if (!existsSync(a.file)) errs.push(`dist: ${relative(D, f)} references ${a.ref}, which is not in dist`)
+      else if (a.v !== hashFile(a.file)) errs.push(`dist: ${relative(D, f)} references ${a.ref}${a.v === undefined ? ' without ?v=<hash>' : `?v=${a.v}, but its hash is ${hashFile(a.file)}`}`)
+    }
     for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
       try {
         JSON.parse(m[1])

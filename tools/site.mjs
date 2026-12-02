@@ -19,10 +19,14 @@ export const LISTED = ['live', 'iterate']
 export const PUBLISHED = ['live', 'iterate', 'merged', 'retired', 'graduated']
 // title / title_zh (optional): the search title, used for <title> and og:title; falls back to name.
 // The GA page title is always "Lab · <name>".
-export const FIELDS = ['slug', 'name', 'type', 'status', 'description', 'keywords', 'title', 'title_zh']
+// description_zh / keywords_zh (optional): with title_zh, the head of <slug>/zh/index.html when that file has
+// <!--lab:head--> (the build writes it; otherwise the zh page writes its own head).
+export const FIELDS = ['slug', 'name', 'type', 'status', 'description', 'keywords', 'title', 'title_zh', 'description_zh', 'keywords_zh']
 // Language versions a page may have at <slug>/<lang>/index.html (with its own head), listed in the sitemap
 // with hreflang alternates and in llms.txt. hreflang code per folder name.
 export const LANGS = { zh: 'zh-CN' }
+// og:locale per language folder
+export const OG_LOCALE = { zh: 'zh_CN' }
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 export const RESERVED = ['home', 'kit', 'tools', 'test', 'dist', 'node_modules', '_template', 'unknown']
 

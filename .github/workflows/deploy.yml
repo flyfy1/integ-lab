@@ -1,7 +1,8 @@
 name: Deploy to GitHub Pages
 
 # On push to main: check, test, build dist/ (pages + SEO files), publish dist/ to the gh-pages branch
-# (Pages source: gh-pages branch, legacy mode). No dependencies to install.
+# (Pages source: gh-pages branch, legacy mode), then ping IndexNow with the pages whose HTML changed since the
+# previous deploy, once /build.txt shows this commit live. No dependencies to install.
 
 on:
   push:
@@ -27,6 +28,10 @@ jobs:
       - run: node --test 'test/*.test.mjs'
       - run: node tools/build-seo.mjs
       - run: node tools/check.mjs --dist
+      - name: Previous deploy (to find the pages that changed)
+        run: |
+          mkdir -p "$RUNNER_TEMP/prev"
+          if git fetch -q --depth 1 origin gh-pages; then git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/prev"; fi
       - name: Publish dist to gh-pages
         run: |
           cd dist
@@ -34,3 +39,5 @@ jobs:
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "deploy ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+      - name: IndexNow (changed pages, once this deploy is live)
+        run: node tools/indexnow.mjs "$RUNNER_TEMP/prev" dist --wait "$GITHUB_SHA"

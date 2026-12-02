@@ -1,11 +1,14 @@
 // Builds the site into dist/ (or $OUT): the hub, every published page with its generated head
-// (title, description, canonical, OG, JSON-LD, the lab:* meta kit.js reads) and "next" links, plus
-// sitemap.xml, robots.txt, llms.txt and 404.html. Source of truth: pages.json (public fields only).
+// (title, description, canonical, OG, JSON-LD, the lab:* meta kit.js reads) and "next" links, the head of
+// <slug>/<lang>/index.html when it has <!--lab:head--> (from title_<lang>, description_<lang>, keywords_<lang>),
+// plus sitemap.xml, robots.txt, llms.txt, 404.html and the IndexNow key file. Every local script and stylesheet
+// in the built HTML is referenced as <file>?v=<content hash>, so a new page never runs against a cached old kit.js
+// (the plain /kit.js stays for old cached pages). Source of truth: pages.json (public fields only).
 // usage: node tools/build-seo.mjs
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { ROOT, loadPages, esc } from './lib.mjs'
-import { ORIGIN, SITE_NAME, HUB, LISTED, PUBLISHED, ELSEWHERE, LANGS } from './site.mjs'
+import { ROOT, loadPages, esc, versionAssets } from './lib.mjs'
+import { ORIGIN, SITE_NAME, HUB, LISTED, PUBLISHED, ELSEWHERE, LANGS, OG_LOCALE } from './site.mjs'
 
 const OUT = process.env.OUT ? resolve(process.env.OUT) : join(ROOT, 'dist')
 const TODAY = new Date().toISOString().slice(0, 10)
@@ -15,12 +18,15 @@ const listed = pages.filter((p) => LISTED.includes(p.status))
 const published = pages.filter((p) => PUBLISHED.includes(p.status))
 
 const url = (p) => (p.slug === 'home' ? `${ORIGIN}/` : `${ORIGIN}/${p.slug}/`)
+// IndexNow key: public by design (search engines fetch it from /<key>.txt to verify a ping)
+const INDEXNOW_KEY = readFileSync(join(ROOT, 'indexnow.key'), 'utf8').trim()
 const ld = (o) => `<script type="application/ld+json">\n${JSON.stringify(o, null, 2).replace(/</g, '\\u003c')}\n</script>`
 
 const ORG = { '@type': 'Organization', '@id': 'https://integ.life/#org', name: 'Integ Life', url: 'https://integ.life/' }
 const WEBSITE = { '@type': 'WebSite', '@id': `${ORIGIN}/#site`, name: SITE_NAME, url: `${ORIGIN}/`, publisher: { '@id': ORG['@id'] } }
 
-function jsonld(p) {
+/** `lang`: a LANGS folder for a language version (its fields come from title_<lang> etc.), or undefined for the page itself. */
+function jsonld(p, lang) {
   if (p.slug === 'home') {
     return {
       '@context': 'https://schema.org',
@@ -42,7 +48,10 @@ function jsonld(p) {
       ],
     }
   }
-  const base = { '@id': `${url(p)}#main`, name: p.name, url: url(p), description: p.description, keywords: p.keywords.join(', '), isPartOf: { '@id': WEBSITE['@id'] }, inLanguage: 'en' }
+  const u = lang ? `${url(p)}${lang}/` : url(p)
+  const base = lang
+    ? { '@id': `${u}#main`, name: p[`title_${lang}`], url: u, description: p[`description_${lang}`], keywords: p[`keywords_${lang}`].join(', '), isPartOf: { '@id': WEBSITE['@id'] }, inLanguage: LANGS[lang] }
+    : { '@id': `${u}#main`, name: p.name, url: u, description: p.description, keywords: p.keywords.join(', '), isPartOf: { '@id': WEBSITE['@id'] }, inLanguage: 'en' }
   let main
   if (p.type === 'essay') main = { '@type': 'Article', ...base, headline: p.name, author: { '@id': ORG['@id'] }, publisher: { '@id': ORG['@id'] } }
   else
@@ -59,31 +68,43 @@ function jsonld(p) {
   return { '@context': 'https://schema.org', '@graph': [ORG, WEBSITE, main] }
 }
 
-function head(p, dir) {
+/** The generated head of a page (dir: its source folder), or of its language version `lang` (dir: <slug>/<lang>/). */
+function head(p, dir, lang) {
   const isHub = p.slug === 'home'
-  const title = isHub ? HUB.title : `${p.title || p.name} | ${SITE_NAME}`
-  const og = existsSync(join(dir, 'og.png')) ? `${url(p)}og.png` : ''
+  const u = lang ? `${url(p)}${lang}/` : url(p)
+  const name = lang ? p[`title_${lang}`] : isHub ? SITE_NAME : p.title || p.name
+  const title = isHub ? HUB.title : `${name} | ${SITE_NAME}`
+  const description = lang ? p[`description_${lang}`] : p.description
+  const keywords = lang ? p[`keywords_${lang}`] : p.keywords
+  const og = existsSync(join(dir, 'og.png')) ? `${u}og.png` : ''
   const noindex = !isHub && !LISTED.includes(p.status)
+  // a language version: hreflang alternates for all versions of the page (the en page writes its own)
+  const alternates = lang
+    ? [['en', url(p)], ...Object.keys(LANGS).filter((l) => existsSync(join(ROOT, p.slug, l, 'index.html'))).map((l) => [LANGS[l], `${url(p)}${l}/`]), ['x-default', url(p)]]
+    : []
   return [
     `<title>${esc(title)}</title>`,
-    `<meta name="description" content="${esc(p.description)}" />`,
-    `<meta name="keywords" content="${esc(p.keywords.join(', '))}" />`,
+    `<meta name="description" content="${esc(description)}" />`,
+    `<meta name="keywords" content="${esc(keywords.join(', '))}" />`,
     `<meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}" />`,
-    `<link rel="canonical" href="${url(p)}" />`,
+    `<link rel="canonical" href="${u}" />`,
+    ...alternates.map(([h, href]) => `<link rel="alternate" hreflang="${h}" href="${href}" />`),
     `<link rel="sitemap" type="application/xml" href="/sitemap.xml" />`,
+    // GA: a language version keeps the page's name (title "Lab · <name>") with its own path
     `<meta name="lab:slug" content="${esc(p.slug)}" />`,
     `<meta name="lab:name" content="${esc(p.name)}" />`,
-    `<meta name="lab:path" content="${isHub ? '/' : `/${p.slug}/`}" />`,
+    `<meta name="lab:path" content="${isHub ? '/' : `/${p.slug}/${lang ? `${lang}/` : ''}`}" />`,
     `<meta property="og:type" content="${p.type === 'essay' ? 'article' : 'website'}" />`,
+    ...(lang ? [`<meta property="og:locale" content="${OG_LOCALE[lang]}" />`] : []),
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
-    `<meta property="og:title" content="${esc(isHub ? SITE_NAME : p.title || p.name)}" />`,
-    `<meta property="og:description" content="${esc(p.description)}" />`,
-    `<meta property="og:url" content="${url(p)}" />`,
+    `<meta property="og:title" content="${esc(name)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    `<meta property="og:url" content="${u}" />`,
     ...(og ? [`<meta property="og:image" content="${og}" />`, `<meta name="twitter:image" content="${og}" />`] : []),
     `<meta name="twitter:card" content="${og ? 'summary_large_image' : 'summary'}" />`,
-    `<meta name="twitter:title" content="${esc(isHub ? SITE_NAME : p.title || p.name)}" />`,
-    `<meta name="twitter:description" content="${esc(p.description)}" />`,
-    ld(jsonld(p)),
+    `<meta name="twitter:title" content="${esc(name)}" />`,
+    `<meta name="twitter:description" content="${esc(description)}" />`,
+    ld(jsonld(p, lang)),
   ].join('\n    ')
 }
 
@@ -135,11 +156,21 @@ for (const p of published) {
   copyDir(src, dst)
   const html = readFileSync(join(src, 'index.html'), 'utf8')
   writeFileSync(join(dst, 'index.html'), fill(html, { '<!--lab:head-->': head(p, src), '<!--lab:next-->': next(p) }))
+  // language versions that ask for a generated head
+  for (const l of Object.keys(LANGS)) {
+    const lf = join(src, l, 'index.html')
+    if (!existsSync(lf)) continue
+    const lh = readFileSync(lf, 'utf8')
+    if (lh.includes('<!--lab:head-->')) writeFileSync(join(dst, l, 'index.html'), fill(lh, { '<!--lab:head-->': head(p, join(src, l), l) }))
+  }
 }
 
 // shared files
 for (const f of ['kit.js', 'favicon.svg', 'CNAME']) copyFileSync(join(ROOT, f), join(OUT, f))
 writeFileSync(join(OUT, '.nojekyll'), '')
+writeFileSync(join(OUT, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY)
+// which commit is live (tools/indexnow.mjs waits for it before pinging)
+writeFileSync(join(OUT, 'build.txt'), `${process.env.GITHUB_SHA || 'local'}\n`)
 
 writeFileSync(
   join(OUT, '404.html'),
@@ -208,5 +239,13 @@ ${listed.length ? listed.map((p) => [`- [${p.name}](${url(p)}): ${p.description}
 ${ELSEWHERE.map((x) => `- [${x.name}](${x.url}): ${x.line}`).join('\n')}
 `,
 )
+
+// cache-busting: every local script and stylesheet in the built HTML gets ?v=<content hash>
+const htmls = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? htmls(join(d, f)) : f.endsWith('.html') ? [join(d, f)] : []))
+for (const f of htmls(OUT)) {
+  const html = readFileSync(f, 'utf8')
+  const v = versionAssets(html, f, OUT)
+  if (v !== html) writeFileSync(f, v)
+}
 
 console.log(`built ${OUT}: hub + ${published.length} page(s) (${listed.length} listed)`)
