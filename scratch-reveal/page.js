@@ -193,14 +193,18 @@
     return fs
   }
   /** Word wrap (CJK by character) into at most `lines` lines. */
-  function wrap(g, text, max, lines) {
+  function wrap(g, text, max, lines, breakWords) {
     var cjk = /[　-鿿＀-￯]/.test(text)
     var units = []
+    var tooWide = false
     ;(cjk ? Array.from(text) : text.split(/(?=\s)/)).forEach(function (u) {
-      // a word wider than the line (a long link, a run of letters) breaks between characters
-      if (g.measureText(u).width > max) units.push.apply(units, Array.from(u))
-      else units.push(u)
+      // a word wider than the line: smaller type first; only at the smallest size break it between characters
+      if (g.measureText(u.trim()).width > max) {
+        tooWide = true
+        units.push.apply(units, Array.from(u))
+      } else units.push(u)
     })
+    if (tooWide && !breakWords) return null
     var out = []
     var cur = ''
     units.forEach(function (u) {
@@ -589,11 +593,12 @@
     p.fillStyle = tone
     var lines = null
     var fs = 3.4
-    for (; fs >= 1.05; fs *= 0.93) {
-      p.font = '900 ' + fs + 'px ' + ROUND
-      lines = wrap(p, big, maxW, kind === 'c' ? 3 : 1)
-      if (lines) break
-    }
+    for (var pass = 0; pass < 2 && !lines; pass++)
+      for (fs = 3.4; fs >= 1.05; fs *= 0.93) {
+        p.font = '900 ' + fs + 'px ' + ROUND
+        lines = wrap(p, big, maxW, kind === 'c' ? 3 : 1, pass === 1)
+        if (lines) break
+      }
     if (!lines) {
       p.font = '900 1.05px ' + ROUND
       lines = [big]
