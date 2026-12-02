@@ -59,13 +59,14 @@ class El {
   }
 }
 
-function fakeWin({ host = 'lab.integ.life', path = '/demo/', search = '', slug = 'demo', name = 'Demo', ls = new Store(), ss = new Store(), framed = false, lang = 'en', nav = {}, referrer = '' } = {}) {
+function fakeWin({ host = 'lab.integ.life', path = '/demo/', search = '', slug = 'demo', name = 'Demo', ls = new Store(), ss = new Store(), framed = false, lang = 'en', htmlLang = '', nav = {}, referrer = '' } = {}) {
   const metas = { 'lab:slug': slug, 'lab:name': name, 'lab:path': path }
   const head = new El('head')
   const body = new El('body')
   const docListeners = {}
   const replaced = []
   const document = {
+    documentElement: { getAttribute: (k) => (k === 'lang' ? htmlLang : null) },
     head,
     body,
     referrer,
@@ -227,6 +228,16 @@ test('Chinese browsers get 好玩 / 没意思', () => {
   lab.play()
   const btns = w.document.body.all().filter((e) => e.tagName === 'BUTTON')
   assert.deepEqual(btns.map((b) => b.textContent), ['好玩', '没意思'])
+})
+
+test("reaction labels follow the page's <html lang> over the browser language", () => {
+  const labels = (opts) => {
+    const { w, lab } = load(opts)
+    lab.play()
+    return w.document.body.all().filter((e) => e.tagName === 'BUTTON').map((b) => b.textContent)
+  }
+  assert.deepEqual(labels({ htmlLang: 'zh-CN', lang: 'en-US' }), ['好玩', '没意思'])
+  assert.deepEqual(labels({ htmlLang: 'en', lang: 'zh-CN' }), ['Fun', 'Meh'])
 })
 
 test('params are numbers and enums only: user text never reaches the dataLayer', async () => {

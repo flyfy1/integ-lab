@@ -187,7 +187,9 @@
   if (landing && firstInSession('landing')) track('shared_landing', { src: landing.src, hop: landing.hop })
 
   // ---- reactions (好玩 / 没意思) ----
-  var zh = /^zh/i.test((w.navigator && w.navigator.language) || '')
+  // labels follow the page's <html lang>; the browser language only when the page does not say
+  var pageLang = (d.documentElement && d.documentElement.getAttribute && d.documentElement.getAttribute('lang')) || ''
+  var zh = /^zh/i.test(pageLang || (w.navigator && w.navigator.language) || '')
   var reactBox = null
   function reacted() {
     return tryGet(LS, P + 'react')
