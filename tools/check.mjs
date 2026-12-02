@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { ROOT, readPages, validatePages } from './lib.mjs'
-import { LISTED, PUBLISHED } from './site.mjs'
+import { LISTED, PUBLISHED, LANGS } from './site.mjs'
 
 const errs = []
 const SKIP = new Set(['.git', 'node_modules', 'dist'])
@@ -85,7 +85,9 @@ if (process.argv.includes('--dist')) {
   for (const d of ['_template', 'tools', 'test']) if (existsSync(join(D, d))) errs.push(`dist: ${d}/ must not be published`)
   const sm = existsSync(join(D, 'sitemap.xml')) ? readFileSync(join(D, 'sitemap.xml'), 'utf8') : ''
   const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
-  const want = 1 + pages.filter((p) => LISTED.includes(p.status)).length
+  const want = pages
+    .filter((p) => LISTED.includes(p.status))
+    .reduce((n, p) => n + 1 + Object.keys(LANGS).filter((l) => existsSync(join(ROOT, p.slug, l, 'index.html'))).length, 1)
   if (locs.length !== want) errs.push(`dist: sitemap has ${locs.length} URLs, expected ${want}`)
   const robots = existsSync(join(D, 'robots.txt')) ? readFileSync(join(D, 'robots.txt'), 'utf8') : ''
   if (/^Disallow:\s*\/\s*$/m.test(robots)) errs.push('dist: robots.txt disallows something')

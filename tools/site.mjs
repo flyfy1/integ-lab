@@ -17,7 +17,12 @@ export const TYPES = ['toy', 'puzzle', 'essay', 'tool']
 export const STATUSES = ['draft', 'live', 'iterate', 'merged', 'retired', 'graduated']
 export const LISTED = ['live', 'iterate']
 export const PUBLISHED = ['live', 'iterate', 'merged', 'retired', 'graduated']
-export const FIELDS = ['slug', 'name', 'type', 'status', 'description', 'keywords']
+// title / title_zh (optional): the search title, used for <title> and og:title; falls back to name.
+// The GA page title is always "Lab · <name>".
+export const FIELDS = ['slug', 'name', 'type', 'status', 'description', 'keywords', 'title', 'title_zh']
+// Language versions a page may have at <slug>/<lang>/index.html (with its own head), listed in the sitemap
+// with hreflang alternates and in llms.txt. hreflang code per folder name.
+export const LANGS = { zh: 'zh-CN' }
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 export const RESERVED = ['home', 'kit', 'tools', 'test', 'dist', 'node_modules', '_template', 'unknown']
 

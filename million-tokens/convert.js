@@ -432,7 +432,8 @@
     var cls = { bibles: 'book kjv', novels: 'book nov', hlm: 'book hlm', pages: 'leaf', blocks: 'blk' }[s.kind]
     var spine = { bibles: 'KJV', novels: '', hlm: zh ? '红楼梦' : '紅樓夢', pages: '', blocks: '' }[s.kind]
     for (i = 0; i < shown; i++) items.push('<i class="' + cls + '" style="--i:' + i + '">' + (spine ? '<em>' + spine + '</em>' : '') + '</i>')
-    if (frac) items.push('<i class="' + cls + ' part" style="--i:' + shown + ';--f:' + sig(frac, 2) + '">' + (spine && frac > 0.6 ? '<em>' + spine + '</em>' : '') + '</i>')
+    // the partial one looks like the first full one of its kind (same colour), just thinner
+    if (frac) items.push('<i class="' + cls + ' part" style="--i:0;--f:' + sig(frac, 2) + '">' + (spine && frac > 0.6 ? '<em>' + spine + '</em>' : '') + '</i>')
     var more = count > cap ? '<span class="more">+' + fmt(count - cap, lang) + '</span>' : ''
     var unit = ''
     if (s.kind === 'blocks') unit = zh ? '每格 = ' + zn(per, '行代码') : 'each block = ' + fmt(per) + ' ' + T.en.line(per)

@@ -42,9 +42,9 @@ button, input { font: inherit; color: inherit; }
 .book.kjv::before { top: 9%; } .book.kjv::after { bottom: 9%; }
 .book em { font-size: calc(9px * var(--z)); }
 .book.nov { --w: 15px; --h: 48px; background: hsl(calc(var(--i) * 47), 38%, 42%); }
-.book.nov:nth-child(3n) { --h: 54px; } .book.nov:nth-child(4n+1) { --h: 44px; }
+.book.nov:nth-child(3n):not(.part) { --h: 54px; } .book.nov:nth-child(4n+1):not(.part) { --h: 44px; }
 .book.hlm { --w: 26px; --h: 60px; background: linear-gradient(90deg, #6d1a1a, #8e2a24 50%, #6d1a1a); color: #f1d9a8; }
-.book.hlm:nth-child(2n) { background: linear-gradient(90deg, #1d3557, #2a4a73 50%, #1d3557); }
+.book.hlm:nth-child(2n):not(.part) { background: linear-gradient(90deg, #1d3557, #2a4a73 50%, #1d3557); }
 .book.hlm em { font-size: calc(10px * var(--z)); }
 .book.part { width: calc(var(--w) * var(--z) * var(--f)); }
 /* paper: small sheets laid out in rows, each with a few lines of text */

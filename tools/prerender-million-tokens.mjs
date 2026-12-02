@@ -31,12 +31,12 @@ function hreflang() {
 }
 
 /** The zh page's meta, numbers from convert.js. */
-export function zhMeta(MT) {
+export function zhMeta(MT, page = {}) {
   const z = MT.convert(MT.DEFAULT_N, 'zh')
   const e = MT.convert(MT.DEFAULT_N, 'en')
   return {
-    title: `100万token是多少字？Token 换算成汉字、页数、MB | ${SITE_NAME}`,
-    ogTitle: '100万token是多少字？',
+    title: `${page.title_zh || page.name} | ${SITE_NAME}`,
+    ogTitle: page.title_zh || page.name,
     description:
       `100万 token 约 ${MT.fmt(z.chars.mid, 'zh')}个汉字（不同模型 ${MT.fmtRange(z.chars, 'zh')}），约 ${MT.fmt(z.pages.mid, 'zh')} 页、` +
       `${MT.fmt(z.hlm.mid, 'zh')} 部《红楼梦》、${MT.fmt(z.mb.mid, 'zh')} MB；英文约 ${MT.fmt(e.words.mid, 'zh')}个词。选一个 token 数，看它是多少字、多少页、几本书、多少行代码。`,
@@ -45,7 +45,7 @@ export function zhMeta(MT) {
 }
 
 function zhHead(MT, page) {
-  const m = zhMeta(MT)
+  const m = zhMeta(MT, page)
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
