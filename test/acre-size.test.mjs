@@ -94,7 +94,7 @@ test('every preset and both slider ends have at least one reference; comparisons
   }
 })
 
-test('shape rule: 1+ copies that fit along the long side → same-length rectangle; else square; the toggle wins', () => {
+test('shape rule: 1-4 copies → rectangle as wide as the thing is long; else square; the toggle wins', () => {
   for (const lang of ['en', 'zh'])
     for (let x = 0; x <= 1000; x += 7) {
       const A = AR.fromSlider(x)
@@ -103,7 +103,7 @@ test('shape rule: 1+ copies that fit along the long side → same-length rectang
       const c = A / AR.refArea(k)
       const [w, h] = AR.plotDims(A, k, null)
       assert.ok(Math.abs(w * h - A) < 1e-6 * A)
-      if (c >= 1 && A <= R.L * R.L) assert.equal(w, R.L)
+      if (c >= 1 && c <= 4) assert.equal(w, R.L)
       else assert.ok(Math.abs(w - h) < 1e-9 * w)
     }
   const [w, h] = AR.plotDims(U.acre, 'football', 'field')

@@ -45,8 +45,9 @@
  *     all 843 acres".
  *   - "An acre started as the land one ox team could plough in a day": Wikipedia "Acre" ("an acre was roughly the
  *     amount of land tillable by a yoke of oxen in one day"), citing the OED entry "acre, n.".
- *   - "A Hundred Acre Wood" line (words only, no pictures): A. A. Milne's Winnie-the-Pooh (1926) entered the US
- *     public domain on 1 January 2022 (Duke Center for the Study of the Public Domain, Public Domain Day 2022).
+ *   - "A Hundred Acre Wood" line (words only, no pictures): A. A. Milne's Winnie-the-Pooh (1926) "entered the public
+ *     domain in the United States on 1 January 2022" (Wikipedia, "Winnie-the-Pooh (book)"). UK copyright in the text
+ *     runs to 1 January 2027 (same article); the page quotes no text from the book, only the place name.
  */
 ;(function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory()
@@ -260,7 +261,7 @@
   }
 
   // ---------- the plot's shape ----------
-  /** [width, height] in metres. Auto: a rectangle as long as the drawn thing when 1+ copies fit that way, else a square. */
+  /** [width, height] in metres. Auto: 1 to 4 copies → a rectangle as wide as the thing is long (copies stack), else a square. */
   function plotDims(A, k, shape) {
     if (shape === 'square') return [Math.sqrt(A), Math.sqrt(A)]
     if (shape === 'field') {
@@ -269,7 +270,7 @@
     }
     var R = REFS[k]
     var c = A / refArea(k)
-    if (c >= 1 && A <= R.L * R.L) return [R.L, A / R.L]
+    if (c >= 1 && c <= 4) return [R.L, A / R.L]
     return [Math.sqrt(A), Math.sqrt(A)]
   }
   function walkSeconds(A, k, shape) {
