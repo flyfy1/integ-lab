@@ -40,7 +40,7 @@
         no: '否',
         nth: function (n) { return '第 ' + n + ' 次' },
         sticker: function (t) { return '停在 ' + t + ' · 赢大奖*' },
-        stickerPump: function (t) { return '加到 ' + t + ' · 赢大奖*' },
+        stickerPump: function () { return '停住油枪 · 赢大奖*' },
         head: function (t) { return '停在 ' + t + ' · 成绩小票' },
         headPump: '加油枪 · 成绩小票',
         stopped: '你停在',
@@ -87,7 +87,7 @@
         no: 'no',
         nth: function (n) { return '#' + n },
         sticker: function (t) { return 'STOP AT ' + t + ' · WIN A PRIZE*' },
-        stickerPump: function (t) { return 'FILL TO ' + t + ' · WIN A PRIZE*' },
+        stickerPump: function () { return 'STOP THE PUMP · WIN A PRIZE*' },
         head: function (t) { return 'STOP AT ' + t + ' · RECEIPT' },
         headPump: 'GAS PUMP · RECEIPT',
         stopped: 'YOU STOPPED AT',
@@ -285,7 +285,8 @@
     return pump ? CUR_SIGN + L.fmt(C.PUMP_TARGET[CUR]) : L.fmt(target)
   }
   function refreshLabels() {
-    $('sticker-big').textContent = pump ? T.stickerPump(tStr()) : T.sticker(tStr())
+    $('sticker-big').textContent = pump ? T.stickerPump() : T.sticker(tStr())
+    big.classList.toggle('hold', pump) // pump: touch-action none, so a drifting finger does not become a scroll
     $('unit').textContent = pump ? T.unitPump : T.unit
     var cur = $('cur')
     cur.textContent = CUR_SIGN
@@ -471,7 +472,16 @@
     release(e)
   }
   big.addEventListener('pointerup', up)
-  big.addEventListener('pointercancel', up)
+  // the browser took the pointer (a scroll, a system gesture): not a release, the round is void
+  big.addEventListener('pointercancel', function () {
+    big.classList.remove('down')
+    if (pump && state === 'run') reset()
+  })
+  // a mouse click leaves focus on a panel switch; give Space back to the machine
+  document.querySelector('.switches').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button')
+    if (b && e.detail > 0) b.blur()
+  })
   big.addEventListener('contextmenu', function (e) { e.preventDefault() })
   // a click with no pointer and no key before it (a screen reader's activate): a press at this moment
   big.addEventListener('click', function (e) {

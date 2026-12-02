@@ -55,6 +55,7 @@ header h1 { font-size: 1.2rem; margin: 0; letter-spacing: -.01em; opacity: .9; }
   box-shadow: 0 7px 0 #6a0804, inset 0 -6px 12px rgba(0,0,0,.35); transition: transform .05s ease, box-shadow .05s ease;
   font: 900 1.15rem/1 system-ui, sans-serif; letter-spacing: .08em; color: #fff4ec; text-shadow: 0 1px 0 rgba(0,0,0,.4); }
 .big.down .cap { transform: translateY(6px); box-shadow: 0 1px 0 #6a0804, inset 0 -3px 8px rgba(0,0,0,.4); }
+.big.hold { touch-action: none; }
 .big:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 
 /* panel switches */
