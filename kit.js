@@ -245,7 +245,7 @@
       st.id = 'lab-kit-css'
       st.textContent =
         '.lab-react{display:flex;gap:.5em;align-items:center;justify-content:center;font:14px/1.4 system-ui,sans-serif;margin:1em auto;opacity:.85}' +
-        '.lab-react button{font:inherit;padding:.3em .9em;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}'
+        '.lab-react button{font:inherit;min-height:44px;min-width:44px;padding:.3em .9em;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}'
       d.head.appendChild(st)
     }
     reactBox = box

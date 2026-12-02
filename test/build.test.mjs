@@ -59,3 +59,22 @@ test('IndexNow: key file, and only sitemap URLs whose HTML changed', () => {
   assert.ok(all.includes('https://lab.integ.life/') && all.includes('https://lab.integ.life/million-tokens/zh/'))
   assert.ok(!existsSync(join(OUT, 'tools')))
 })
+
+test('every page has a large share image and the "More from Integ Life" footer row', () => {
+  const pages = ['index.html', ...readPages().flatMap((p) => [`${p.slug}/index.html`, ...(existsSync(join(OUT, p.slug, 'zh/index.html')) ? [`${p.slug}/zh/index.html`] : [])])]
+  for (const f of pages) {
+    const h = read(f)
+    const og = h.match(/<meta property="og:image" content="https:\/\/lab\.integ\.life\/([^"]*)"/)
+    assert.ok(og, `${f}: og:image`)
+    assert.ok(existsSync(join(OUT, og[1])), `${f}: ${og[1]} is in dist`)
+    assert.ok(h.includes('<meta name="twitter:card" content="summary_large_image" />'), `${f}: twitter card`)
+    const row = h.match(/<nav class="lab-sister"[\s\S]*?<\/nav>/)
+    assert.ok(row, `${f}: sister row`)
+    assert.equal(h.split('class="lab-sister"').length, 2, `${f}: one sister row`)
+    for (const host of ['games', 'elements', 'visual', 'tools']) assert.ok(row[0].includes(`https://${host}.integ.life/`), `${f}: ${host}`)
+    assert.ok(!/\?from=/.test(row[0]), `${f}: no ?from= on sister links`)
+  }
+  assert.ok(read('million-tokens/zh/index.html').includes('content="https://lab.integ.life/million-tokens/zh/og.png"'))
+  assert.ok(read('index.html').includes('content="https://lab.integ.life/og.png"'))
+  assert.ok(!read('404.html').includes('lab-sister'))
+})

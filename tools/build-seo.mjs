@@ -8,7 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { ROOT, loadPages, esc, versionAssets } from './lib.mjs'
-import { ORIGIN, SITE_NAME, HUB, LISTED, PUBLISHED, ELSEWHERE, LANGS, OG_LOCALE } from './site.mjs'
+import { ORIGIN, SITE_NAME, HUB, LISTED, PUBLISHED, ELSEWHERE, SISTERS, LANGS, OG_LOCALE } from './site.mjs'
 
 const OUT = process.env.OUT ? resolve(process.env.OUT) : join(ROOT, 'dist')
 const TODAY = new Date().toISOString().slice(0, 10)
@@ -76,7 +76,15 @@ function head(p, dir, lang) {
   const title = isHub ? HUB.title : `${name} | ${SITE_NAME}`
   const description = lang ? p[`description_${lang}`] : p.description
   const keywords = lang ? p[`keywords_${lang}`] : p.keywords
-  const og = existsSync(join(dir, 'og.png')) ? `${u}og.png` : ''
+  // share image: <dir>/og.png (1200x630, made by tools/og.mjs), else the page's own og.png (for a language
+  // version), else the hub's, so every page always has a large preview
+  const og = existsSync(join(dir, 'og.png'))
+    ? `${u}og.png`
+    : lang && existsSync(join(ROOT, p.slug, 'og.png'))
+      ? `${url(p)}og.png`
+      : existsSync(join(ROOT, 'og.png'))
+        ? `${ORIGIN}/og.png`
+        : ''
   const noindex = !isHub && !LISTED.includes(p.status)
   // a language version: hreflang alternates for all versions of the page (the en page writes its own)
   const alternates = lang
@@ -100,7 +108,15 @@ function head(p, dir, lang) {
     `<meta property="og:title" content="${esc(name)}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${u}" />`,
-    ...(og ? [`<meta property="og:image" content="${og}" />`, `<meta name="twitter:image" content="${og}" />`] : []),
+    ...(og
+      ? [
+          `<meta property="og:image" content="${og}" />`,
+          `<meta property="og:image:width" content="1200" />`,
+          `<meta property="og:image:height" content="630" />`,
+          `<meta property="og:image:alt" content="${esc(name)}" />`,
+          `<meta name="twitter:image" content="${og}" />`,
+        ]
+      : []),
     `<meta name="twitter:card" content="${og ? 'summary_large_image' : 'summary'}" />`,
     `<meta name="twitter:title" content="${esc(name)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
@@ -166,7 +182,7 @@ for (const p of published) {
 }
 
 // shared files
-for (const f of ['kit.js', 'favicon.svg', 'CNAME']) copyFileSync(join(ROOT, f), join(OUT, f))
+for (const f of ['kit.js', 'favicon.svg', 'og.png', 'CNAME']) if (existsSync(join(ROOT, f))) copyFileSync(join(ROOT, f), join(OUT, f))
 writeFileSync(join(OUT, '.nojekyll'), '')
 writeFileSync(join(OUT, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY)
 // which commit is live (tools/indexnow.mjs waits for it before pinging)
@@ -240,10 +256,26 @@ ${ELSEWHERE.map((x) => `- [${x.name}](${x.url}): ${x.line}`).join('\n')}
 `,
 )
 
+// "More from Integ Life": a small row of links to sister sites, added to the footer of every page (hub, pages,
+// language versions; not 404). Clicks send portal_go like the other cross-links (kit.js).
+const SISTER_CSS = `<style>.lab-sister{margin:.75rem 0 0;font-size:.85rem;opacity:.8}.lab-sister a{display:inline-flex;align-items:center;min-height:44px;padding:0 .4rem;color:inherit}</style>`
+function sister(html) {
+  const zh = /<html[^>]*\slang="zh/i.test(html)
+  const links = SISTERS.map((s) => `<a href="${zh && s.zh ? s.zh : s.url}" data-portal="${s.portal}" data-pos="0">${zh ? s.name_zh : s.name}</a>`).join(' · ')
+  const row = `<nav class="lab-sister" aria-label="${zh ? 'Integ Life 的其他网站' : 'More from Integ Life'}">${zh ? 'Integ Life 的其他网站：' : 'More from Integ Life:'} ${links}</nav>`
+  const at = html.lastIndexOf('</footer>') >= 0 ? html.lastIndexOf('</footer>') : html.lastIndexOf('</main>')
+  if (at < 0 || html.includes('class="lab-sister"')) return html
+  return (html.slice(0, at) + row + '\n      ' + html.slice(at)).replace('</head>', () => `  ${SISTER_CSS}\n  </head>`)
+}
+
 // cache-busting: every local script and stylesheet in the built HTML gets ?v=<content hash>
 const htmls = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? htmls(join(d, f)) : f.endsWith('.html') ? [join(d, f)] : []))
 for (const f of htmls(OUT)) {
-  const html = readFileSync(f, 'utf8')
+  let html = readFileSync(f, 'utf8')
+  if (f !== join(OUT, '404.html')) {
+    const s = sister(html)
+    if (s !== html) writeFileSync(f, (html = s))
+  }
   const v = versionAssets(html, f, OUT)
   if (v !== html) writeFileSync(f, v)
 }

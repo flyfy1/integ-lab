@@ -30,6 +30,14 @@ export const OG_LOCALE = { zh: 'zh_CN' }
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 export const RESERVED = ['home', 'kit', 'tools', 'test', 'dist', 'node_modules', '_template', 'unknown']
 
+// The "More from Integ Life" footer row on every page (`portal` is the portal_go enum; `zh`: the link on zh pages).
+export const SISTERS = [
+  { portal: 'games', name: 'Games', name_zh: '小游戏', url: 'https://games.integ.life/' },
+  { portal: 'elements', name: 'Elements', name_zh: '元素周期表', url: 'https://elements.integ.life/', zh: 'https://elements.integ.life/zh/' },
+  { portal: 'visual', name: 'Visual', name_zh: '可视化', url: 'https://visual.integ.life/' },
+  { portal: 'tools', name: 'Tools', name_zh: '在线工具', url: 'https://tools.integ.life/', zh: 'https://tools.integ.life/zh/' },
+]
+
 // Existing Integ Life sites, linked from the hub and as cross-link fallbacks (`portal` is the portal_go enum).
 export const ELSEWHERE = [
   { portal: 'toy_charge', name: 'Charge Burst', url: 'https://charge.integ.life/', line: 'Hold to annoy a pufferfish until it blows its spines off.' },

@@ -715,7 +715,8 @@
     var W = Math.ceil(FOIL.w * K)
     var H = Math.ceil(FOIL.h * K)
     var c = canvas(W, H)
-    var f = ctx2d(c)
+    // read back twice (grain here, residue colours in bakeResidue): keep it on the CPU
+    var f = c.getContext('2d', { willReadFrequently: true })
     var r = rng(1717)
     f.save()
     rrect(f, 0, 0, W, H, 0.3 * K)
