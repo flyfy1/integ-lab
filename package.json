@@ -2,7 +2,6 @@
   "name": "integ-lab",
   "private": true,
   "description": "Integ Lab: small static web pages on lab.integ.life, one shared kit.js",
-  "license": "MIT",
   "engines": { "node": ">=22" },
   "scripts": {
     "check": "node tools/check.mjs",
