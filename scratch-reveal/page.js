@@ -109,25 +109,34 @@
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
   }
-  function nonce() {
-    var a = new Uint8Array(3)
-    ;(window.crypto || window.msCrypto).getRandomValues(a)
-    return b64url(a)
+  // Link format: base64url(3 random bytes + "v1:<kind>:<text>" XOR a keystream seeded by those bytes).
+  // Not encryption: it only stops a girl link and a boy link from being told apart by eye.
+  function mix(seedBytes, bytes) {
+    var ks = rng(((seedBytes[0] << 16) | (seedBytes[1] << 8) | seedBytes[2]) + 1)
+    var out = new Uint8Array(bytes.length)
+    for (var i = 0; i < bytes.length; i++) out[i] = bytes[i] ^ ((ks() * 256) | 0)
+    return out
   }
   function encodeNews(kind, text) {
-    return 'm=' + b64url(new TextEncoder().encode('v1:' + nonce() + ':' + kind + ':' + (kind === 'c' ? cleanText(text) : '')))
+    var n = new Uint8Array(3)
+    ;(window.crypto || window.msCrypto).getRandomValues(n)
+    var body = mix(n, new TextEncoder().encode('v1:' + kind + ':' + (kind === 'c' ? cleanText(text) : '')))
+    var all = new Uint8Array(3 + body.length)
+    all.set(n, 0)
+    all.set(body, 3)
+    return 'm=' + b64url(all)
   }
   /** The news in this page's #fragment, or null (no link, or a garbled one: the demo card then). */
   function readNews(hash) {
     try {
-      var m = /^#m=([A-Za-z0-9_-]{8,400})$/.exec(hash || '')
+      var m = /^#m=([A-Za-z0-9_-]{10,400})$/.exec(hash || '')
       if (!m) return null
       var b = m[1].replace(/-/g, '+').replace(/_/g, '/')
       var bin = atob(b + '==='.slice((b.length + 3) % 4))
       var bytes = new Uint8Array(bin.length)
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
-      var s = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-      var p = /^v1:[A-Za-z0-9_-]{4}:([gbtc]):([\s\S]*)$/.exec(s)
+      var s = new TextDecoder('utf-8', { fatal: true }).decode(mix(bytes.subarray(0, 3), bytes.subarray(3)))
+      var p = /^v1:([gbtc]):([\s\S]*)$/.exec(s)
       if (!p) return null
       if (p[1] !== 'c') return { kind: p[1], text: '' }
       var text = cleanText(p[2])
@@ -1953,7 +1962,8 @@
     return el ? el.value : 'g'
   }
   if (form) {
-    form.addEventListener('change', function () {
+    form.addEventListener('change', function (e) {
+      if (!e.target || e.target.name !== 'preset') return
       if (ownWrap) ownWrap.hidden = preset() !== 'c'
       if (preset() === 'c' && own) own.focus()
     })
