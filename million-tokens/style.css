@@ -78,7 +78,7 @@ button, input { font: inherit; color: inherit; }
 .cell .v { font-size: 1.05rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .cell .r { font-size: .75rem; color: var(--mute); font-variant-numeric: tabular-nums; }
 .cell .s { font-size: .72rem; color: var(--mute); opacity: .85; }
-.cell.na { opacity: .35; }
+.cell.na { opacity: .5; }
 .cell.na .v { font-weight: 400; }
 
 /* slider, number, price */

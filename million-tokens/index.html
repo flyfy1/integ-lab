@@ -87,13 +87,13 @@
         <!--mt:faq--><h3>How many words is one token?</h3>
 <p>In English, one token is about 0.75 words (0.6–0.8), so 1,000,000 tokens is about 750,000 words (600,000–800,000) and 1,000 tokens is about 750 words. A token is also about 4 characters of English text.</p>
 <h3>Why is Chinese different?</h3>
-<p>Tokenizers cut text into pieces they have seen often. Tokenizers tuned for Chinese fit 1.5 to 2 characters into one token; older general-purpose ones can spend one or two tokens on a single character. Counting Dream of the Red Chamber with two open tokenizers, we got 0.6 and 0.84 characters per token. This page uses 1 character per token as a middle value, so 1,000,000 tokens is about 1,000,000 characters (500,000–2,000,000).</p>
+<p>Tokenizers cut text into pieces they have seen often. Tokenizers tuned for Chinese fit 1.5 to 2 characters into one token; older general-purpose ones can spend one or two tokens on a single character. Counting Dream of the Red Chamber with 2 open tokenizers, we got 0.6 and 0.84 characters per token. This page uses 1 character per token as a middle value, so 1,000,000 tokens is about 1,000,000 characters (500,000–2,000,000).</p>
 <h3>How many pages is a 200K context window?</h3>
 <p>About 150,000 English words, so about 300 single-spaced pages (240–320) or 1.7 novels. A 128K window is about 96,000 words or 190 pages.</p>
 <h3>Why is this only an estimate?</h3>
-<p>This page does not tokenize anything and calls no model. The same text gives different token counts on different models, and a page depends on font and layout. The ratios come from rules of thumb in several providers’ documentation and from our own counts of public-domain books with two open tokenizers, so every number says “about” and comes with a range. For an exact count, use the token counter of the model you use.</p>
+<p>This page does not tokenize anything and calls no model. The same text gives different token counts on different models, and a page depends on font and layout. The ratios come from rules of thumb in several providers’ documentation and from our own counts of public-domain books with 2 open tokenizers, so every number says “about” and comes with a range. For an exact count, use the token counter of the model you use.</p>
 <h3>How do you count code?</h3>
-<p>At about 10 tokens per non-blank line (7–14), 1,000,000 tokens is about 100,000 lines of code (71,400–143,000), about 4 MB. We counted eight source files from well-known open-source projects in six languages: 7 to 11.2 tokens per non-blank line.</p><!--/mt:faq-->
+<p>At about 10 tokens per non-blank line (7–14), 1,000,000 tokens is about 100,000 lines of code (71,400–143,000), about 4 MB. We counted 8 source files from 7 well-known open-source projects in 6 languages: 7 to 11.2 tokens per non-blank line.</p><!--/mt:faq-->
       </section>
 
       <details class="method" id="method">
@@ -104,13 +104,14 @@
 <tr><th scope="row">Code</th><td>about 10 tokens a line</td><td>7–14 tokens a line</td><td>no pages</td><td>4 bytes a token (3.5–5)</td><td>—</td></tr>
 </tbody></table>
 <ul class="notes">
-<li>English: providers’ documentation gives 100 tokens ≈ 60–80 words, most often 75. Counting five public-domain English books (the KJV Bible among them) with two open tokenizers, we got 0.686–0.747 words per token.</li>
+<li>English: providers’ documentation gives 100 tokens ≈ 60–80 words, most often 75. Counting 5 public-domain English books (the KJV Bible among them) with 2 open tokenizers, we got 0.686–0.747 words per token.</li>
 <li>Chinese: providers’ documentation ranges from “one character ≈ 0.6 tokens” to “one token ≈ 1.5–2 characters”; our count of Dream of the Red Chamber gave 0.6 and 0.84 characters per token. The default of 1.0 is a middle value, and the range is a wide 0.5–2.</li>
-<li>Code: we found no reliable published rule of thumb, so we counted: source files from eight open-source projects gave 7–11.2 tokens per non-blank line, 9.1 overall, rounded to 10.</li>
+<li>Code: we found no reliable published rule of thumb, so we counted: 8 source files from 7 open-source projects gave 7–11.2 tokens per non-blank line, 9.1 overall, rounded to 10.</li>
 <li>Pages: about 500 English words on a single-spaced 12-point page. 800 Chinese characters a page is a layout assumption (the official-document format fits 616; small type on A4 fits well over that), the weakest number here.</li>
 <li>Books: 783,137 words is the often-quoted count for the King James Bible; a novel is taken as 90,000 words (publishers’ usual 80,000–90,000); Dream of the Red Chamber is our count of the Han characters in the public-domain 120-chapter text, punctuation not counted.</li>
 <li>MB means 1,000,000 bytes of plain UTF-8 text.</li>
-</ul><!--/mt:method-->
+</ul>
+<p class="notes">Sources: <a href="https://wordcounter.net/words-per-page" rel="noopener">wordcounter.net: Words per Page</a>; <a href="https://wordcounter.net/blog/2016/03/18/101160_how-many-words-in-a-novel.html" rel="noopener">wordcounter.net: How Many Words in a Novel?</a>; <a href="https://thekingsbible.com/Library/BibleStatistics" rel="noopener">thekingsbible.com: Bible Statistics (KJV)</a>; <a href="https://www.gutenberg.org/ebooks/24264" rel="noopener">Project Gutenberg #24264, 紅樓夢 (the text we counted)</a>; <a href="https://www.gutenberg.org/ebooks/10" rel="noopener">Project Gutenberg #10, #1342, #64317, #2701, #1260 (the KJV Bible and four novels we tokenized)</a>; <a href="https://m.thepaper.cn/newsDetail_forward_4171758" rel="noopener">GB/T 9704-2012 official-document format: 22 lines × 28 characters a page</a>; <a href="https://www.rfc-editor.org/rfc/rfc3629" rel="noopener">RFC 3629: a Chinese character takes 3 bytes in UTF-8</a>; and several AI providers’ help pages on tokens.</p><!--/mt:method-->
       </details>
       <p><a href="./zh/" hreflang="zh-CN" lang="zh-CN">中文版：100万token是多少字？</a></p>
 
@@ -140,7 +141,7 @@
       "name": "Why is Chinese different?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Tokenizers cut text into pieces they have seen often. Tokenizers tuned for Chinese fit 1.5 to 2 characters into one token; older general-purpose ones can spend one or two tokens on a single character. Counting Dream of the Red Chamber with two open tokenizers, we got 0.6 and 0.84 characters per token. This page uses 1 character per token as a middle value, so 1,000,000 tokens is about 1,000,000 characters (500,000–2,000,000)."
+        "text": "Tokenizers cut text into pieces they have seen often. Tokenizers tuned for Chinese fit 1.5 to 2 characters into one token; older general-purpose ones can spend one or two tokens on a single character. Counting Dream of the Red Chamber with 2 open tokenizers, we got 0.6 and 0.84 characters per token. This page uses 1 character per token as a middle value, so 1,000,000 tokens is about 1,000,000 characters (500,000–2,000,000)."
       }
     },
     {
@@ -156,7 +157,7 @@
       "name": "Why is this only an estimate?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "This page does not tokenize anything and calls no model. The same text gives different token counts on different models, and a page depends on font and layout. The ratios come from rules of thumb in several providers’ documentation and from our own counts of public-domain books with two open tokenizers, so every number says “about” and comes with a range. For an exact count, use the token counter of the model you use."
+        "text": "This page does not tokenize anything and calls no model. The same text gives different token counts on different models, and a page depends on font and layout. The ratios come from rules of thumb in several providers’ documentation and from our own counts of public-domain books with 2 open tokenizers, so every number says “about” and comes with a range. For an exact count, use the token counter of the model you use."
       }
     },
     {
@@ -164,7 +165,7 @@
       "name": "How do you count code?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "At about 10 tokens per non-blank line (7–14), 1,000,000 tokens is about 100,000 lines of code (71,400–143,000), about 4 MB. We counted eight source files from well-known open-source projects in six languages: 7 to 11.2 tokens per non-blank line."
+        "text": "At about 10 tokens per non-blank line (7–14), 1,000,000 tokens is about 100,000 lines of code (71,400–143,000), about 4 MB. We counted 8 source files from 7 well-known open-source projects in 6 languages: 7 to 11.2 tokens per non-blank line."
       }
     }
   ]

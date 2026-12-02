@@ -126,7 +126,6 @@
     drawShelf(n, basis)
     drawText(n, basis)
     syncControls()
-    seeBucket(n)
   }
 
   // ---- events ----
@@ -140,6 +139,8 @@
       lab.play()
     }
     lab.track('size_pick', { bucket: MT.bucket(n), via: via })
+    // buckets count only for committed picks (preset, slider release, settled typing), not mid-drag
+    seeBucket(n)
   }
 
   presetBtns.forEach(function (b) {
@@ -411,5 +412,8 @@
   if (isDefault) {
     syncControls()
     seeBucket(state.n)
-  } else set(state.n, state.basis, { instant: true })
+  } else {
+    set(state.n, state.basis, { instant: true })
+    seeBucket(state.n)
+  }
 })()
