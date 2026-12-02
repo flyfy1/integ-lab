@@ -5,7 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { ROOT, loadPages, esc } from './lib.mjs'
-import { ORIGIN, SITE_NAME, HUB, LISTED, PUBLISHED, ELSEWHERE } from './site.mjs'
+import { ORIGIN, SITE_NAME, HUB, LISTED, PUBLISHED, ELSEWHERE, LANGS } from './site.mjs'
 
 const OUT = process.env.OUT ? resolve(process.env.OUT) : join(ROOT, 'dist')
 const TODAY = new Date().toISOString().slice(0, 10)
@@ -61,7 +61,7 @@ function jsonld(p) {
 
 function head(p, dir) {
   const isHub = p.slug === 'home'
-  const title = isHub ? HUB.title : `${p.name} | ${SITE_NAME}`
+  const title = isHub ? HUB.title : `${p.title || p.name} | ${SITE_NAME}`
   const og = existsSync(join(dir, 'og.png')) ? `${url(p)}og.png` : ''
   const noindex = !isHub && !LISTED.includes(p.status)
   return [
@@ -76,12 +76,12 @@ function head(p, dir) {
     `<meta name="lab:path" content="${isHub ? '/' : `/${p.slug}/`}" />`,
     `<meta property="og:type" content="${p.type === 'essay' ? 'article' : 'website'}" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
-    `<meta property="og:title" content="${esc(isHub ? SITE_NAME : p.name)}" />`,
+    `<meta property="og:title" content="${esc(isHub ? SITE_NAME : p.title || p.name)}" />`,
     `<meta property="og:description" content="${esc(p.description)}" />`,
     `<meta property="og:url" content="${url(p)}" />`,
     ...(og ? [`<meta property="og:image" content="${og}" />`, `<meta name="twitter:image" content="${og}" />`] : []),
     `<meta name="twitter:card" content="${og ? 'summary_large_image' : 'summary'}" />`,
-    `<meta name="twitter:title" content="${esc(isHub ? SITE_NAME : p.name)}" />`,
+    `<meta name="twitter:title" content="${esc(isHub ? SITE_NAME : p.title || p.name)}" />`,
     `<meta name="twitter:description" content="${esc(p.description)}" />`,
     ld(jsonld(p)),
   ].join('\n    ')
@@ -151,13 +151,22 @@ writeFileSync(
 `,
 )
 
-// sitemap
-const sm = [{ loc: `${ORIGIN}/` }, ...listed.map((p) => ({ loc: url(p) }))]
+// language versions: <slug>/<lang>/index.html of listed pages (the page writes its own head there)
+const langsOf = (p) => Object.keys(LANGS).filter((l) => existsSync(join(ROOT, p.slug, l, 'index.html')))
+
+// sitemap, with hreflang alternates for pages that have language versions
+const sm = [{ loc: `${ORIGIN}/`, alt: [] }]
+for (const p of listed) {
+  const ls = langsOf(p)
+  const alt = ls.length ? [['en', url(p)], ...ls.map((l) => [LANGS[l], `${url(p)}${l}/`]), ['x-default', url(p)]] : []
+  sm.push({ loc: url(p), alt }, ...ls.map((l) => ({ loc: `${url(p)}${l}/`, alt })))
+}
+const altXml = (alt) => alt.map(([h, u]) => `\n    <xhtml:link rel="alternate" hreflang="${h}" href="${u}" />`).join('')
 writeFileSync(
   join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sm.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${sm.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${TODAY}</lastmod>${altXml(u.alt)}</url>`).join('\n')}
 </urlset>
 `,
 )
@@ -192,7 +201,7 @@ ${SITE_NAME} (${ORIGIN}/) is made by Integ Life (https://integ.life/). Every pag
 
 ## Pages
 
-${listed.length ? listed.map((p) => `- [${p.name}](${url(p)}): ${p.description}`).join('\n') : '- No pages are live yet. The first ones are being made.'}
+${listed.length ? listed.map((p) => [`- [${p.name}](${url(p)}): ${p.description}`, ...langsOf(p).map((l) => `  - ${LANGS[l]}: [${p[`title_${l}`] || p.name}](${url(p)}${l}/)`)].join('\n')).join('\n') : '- No pages are live yet. The first ones are being made.'}
 
 ## Elsewhere at Integ Life
 

@@ -28,6 +28,8 @@ export function validatePages(pages, root = ROOT) {
     if (!STATUSES.includes(p.status)) errs.push(`${at}: status must be one of ${STATUSES.join(', ')}`)
     if (typeof p.description !== 'string' || p.description.length < 20 || p.description.length > 300)
       errs.push(`${at}: description must be a full sentence, 20-300 characters`)
+    for (const k of ['title', 'title_zh'])
+      if (k in p && (typeof p[k] !== 'string' || !p[k].trim() || p[k].length > 100)) errs.push(`${at}: ${k} must be 1-100 characters`)
     if (!Array.isArray(p.keywords) || !p.keywords.length || p.keywords.some((k) => typeof k !== 'string' || !k.trim()))
       errs.push(`${at}: keywords must be a non-empty list of strings`)
     if (PUBLISHED.includes(p.status) && SLUG.test(p.slug || '')) {
