@@ -1,0 +1,82 @@
+/* How Big Is an Acre. A sunny field seen from above; everything is SVG or CSS, no images, no canvas. */
+:root { color-scheme: light; --bg: #f4efe1; --fg: #23281d; --mute: #5f6652; --card: #fffaf0; --line: #ddd3b8; --acc: #2f6b2a; --acc2: #3f8a35; --soil: #e8dfc4; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+main { max-width: 46rem; margin: 0 auto; padding: .75rem 1rem 2rem; }
+h1 { font-size: 1.15rem; margin: .25rem 0 0; font-weight: 700; color: var(--acc); }
+.lede { margin: .1rem 0 .5rem; font-size: 1.05rem; font-weight: 600; }
+h2 { font-size: 1.15rem; margin: 2.2rem 0 .6rem; }
+h3 { font-size: 1rem; margin: 1.2rem 0 .3rem; }
+a { color: var(--acc); }
+button, input, select { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+
+/* presets: one row that scrolls sideways on a phone */
+.presets { display: flex; gap: .35rem; margin: .3rem -1rem; padding: 0 1rem .2rem; overflow-x: auto; scrollbar-width: none; }
+.presets::-webkit-scrollbar { display: none; }
+.presets button, .seg button, .actions button { min-height: 44px; padding: .3rem .85rem; border-radius: 999px; border: 1px solid #b9b08f; background: var(--card); cursor: pointer; white-space: nowrap; flex: none; font-size: .92rem; }
+.presets button[aria-pressed='true'], .seg button[aria-pressed='true'] { background: var(--acc); border-color: var(--acc); color: #fff; }
+
+.big { margin: .45rem 0 .25rem; font-size: clamp(1.7rem, 8vw, 2.6rem); font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+
+/* the field */
+.scene { position: relative; border-radius: .8rem; background: var(--soil); border: 1px solid var(--line); overflow: hidden; }
+.scene svg { display: block; width: 100%; height: auto; }
+.sv.w { display: none; }
+@media (min-width: 601px) { .sv.n { display: none; } .sv.w { display: block; } }
+.walker { pointer-events: none; }
+
+.comps { list-style: none; margin: .5rem 0 0; padding: 0; font-size: 1.08rem; font-weight: 650; }
+.comps li + li { font-weight: 500; font-size: 1rem; }
+.walk { margin: .15rem 0 0; color: var(--mute); font-size: .95rem; }
+.joke { margin: .35rem 0 0; font-style: italic; color: #4c533f; min-height: 1.4em; }
+.joke span { display: block; }
+.park { margin: .1rem 0 0; color: var(--mute); font-size: .95rem; }
+.park:empty { display: none; }
+
+/* number cells */
+.cells { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin: .6rem 0 .3rem; }
+.cell { background: var(--card); border: 1px solid var(--line); border-radius: .7rem; padding: .4rem .6rem; display: flex; flex-direction: column; min-width: 0; }
+.cell .v { font-size: 1.12rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cell .k { font-size: .78rem; color: var(--mute); }
+
+/* slider, number, unit, shape */
+.dial { display: grid; gap: .3rem; margin: .9rem 0 .4rem; }
+.dial input[type='range'] { width: 100%; accent-color: var(--acc); height: 44px; margin: 0; }
+.dial .ends { display: flex; justify-content: space-between; font-size: .72rem; color: var(--mute); margin-top: -.45rem; }
+.field { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .95rem; }
+.field input, .field select { min-height: 44px; padding: .35rem .6rem; border-radius: .5rem; border: 1px solid #b9b08f; background: #fff; font-variant-numeric: tabular-nums; }
+.field input { width: 8.5rem; }
+.hint { font-size: .82rem; color: var(--mute); }
+#hint { color: #a3271c; }
+.shape { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin: .5rem 0; }
+.seg { display: flex; flex-wrap: wrap; gap: .3rem; }
+
+/* deed */
+.actions { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0; }
+#deed { margin: .5rem 0; display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+#deed[hidden] { display: none; }
+#deed svg { max-width: 100%; height: auto; filter: drop-shadow(0 4px 10px #0003); }
+.toast { font-size: .9rem; color: var(--acc); min-height: 1.2em; }
+.lab-react button { min-height: 44px; min-width: 64px; }
+
+/* reading part */
+.answer { font-size: 1.02rem; background: var(--card); border-left: 4px solid var(--acc2); padding: .7rem .9rem; border-radius: .5rem; margin: 1.4rem 0 0; }
+.tablewrap { overflow-x: auto; }
+table.conv { border-collapse: collapse; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; }
+table.conv th, table.conv td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+.notes { font-size: .9rem; color: #3d4434; padding-left: 1.1rem; }
+details.method summary { cursor: pointer; font-weight: 650; font-size: 1.1rem; margin: 2rem 0 .5rem; min-height: 44px; display: flex; align-items: center; }
+.lab-next { list-style: none; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.lab-next a { display: block; padding: .7rem .9rem; border-radius: .8rem; background: var(--card); border: 1px solid var(--line); color: inherit; text-decoration: none; }
+.lab-next b { display: block; color: var(--acc); }
+.lab-next span { font-size: .9rem; opacity: .85; }
+footer { margin: 2rem 0 1rem; font-size: .85rem; opacity: .8; }
+footer a { color: inherit; }
+.nojs .needs-js { display: none; }
+
+@media (min-width: 760px) {
+  main { padding-top: 1.25rem; }
+  h1 { font-size: 1.3rem; }
+  .cells { grid-template-columns: repeat(4, 1fr); }
+}
