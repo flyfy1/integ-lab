@@ -12,10 +12,13 @@
  *     the result card and the static table all say "popular rule of thumb, for fun", and only ranges are given.
  *   - Old TV whine = the horizontal line rate: NTSC 525 lines x 29.97 frames/s = 15,734 Hz (15.7 kHz);
  *     PAL 625 x 25 = 15,625 Hz (15.6 kHz). Computed.
- *   - "Mosquito" tone about 17 kHz: the Mosquito teen repellent "emits pulsating sounds at a frequency around
- *     17 kilohertz" and teens shared a similar ringtone (Washington Post, June 2006, "Teens Find a Ring Tone in a
- *     High-Pitched Repellent"); Wikipedia's "The Mosquito" gives about 17.4 kHz for the device's youth setting.
- *     The dial marks it at 17.
+ *   - "Mosquito" ringtone about 17 kHz: Washington Post, 14 June 2006, p. D01, "Teens Find a Ring Tone in a
+ *     High-Pitched Repellent" (Yuki Noguchi and Kim Hart): the Mosquito device "emits pulsating sounds at a
+ *     frequency around 17 kilohertz", and teens were "downloading the sound, or another ring tone in that same
+ *     high-frequency range". (Wikipedia's "The Mosquito" gives about 17.4 kHz for the device's youth setting;
+ *     the spec's 17.4 is not given for the ringtone, so the dial marks 17.)
+ *   - iPhone silent switch also silences Web Audio (it plays as "ambient" audio): WebKit bug 237322,
+ *     https://bugs.webkit.org/show_bug.cgi?id=237322 . Still to confirm on a real iPhone.
  */
 ;(function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory()

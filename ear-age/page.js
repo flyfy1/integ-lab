@@ -162,19 +162,43 @@
     return true
   }
 
+  // What is scheduled right now, kept here rather than read back from AudioParam.value (some browsers report
+  // the last value set directly, not the automated one): { t, secs, hz0, hz1, audible, prevHz } for a tone or
+  // sweep, { fade: true, t, g0, hz } for a fade-out, or null.
+  var env = null
+  function gainNow(now, e) {
+    if (arguments.length < 2) e = env
+    if (!e) return 0
+    if (e.fade) return now >= e.t + E.FADE ? 0 : e.g0 * (1 - (now - e.t) / E.FADE)
+    if (now <= e.t) return gainNow(now, e.before) // a fade-out may still be running before this starts
+    if (!e.audible || now >= e.t + e.secs) return 0
+    if (now < e.t + E.FADE) return (E.GAIN * (now - e.t)) / E.FADE
+    if (now > e.t + e.secs - E.FADE) return (E.GAIN * (e.t + e.secs - now)) / E.FADE
+    return E.GAIN
+  }
+  function freqNow(now) {
+    var e = env
+    if (!e) return E.CHECK_HZ
+    if (e.fade) return e.hz
+    if (now < e.t) return e.prevHz
+    if (e.hz0 === e.hz1) return e.hz0
+    return Math.max(e.hz1, e.hz0 - E.RATE * (now - e.t))
+  }
+
   /** Fade to silence now, from wherever the gain is; hold the frequency where it is. */
   function fadeOut() {
     if (!ctx) return
     var now = ctx.currentTime
     var g = gain.gain
     var f = osc.frequency
-    var gv = Math.min(E.GAIN, Math.max(0, g.value))
-    var fv = f.value
+    var gv = Math.min(E.GAIN, Math.max(0, gainNow(now)))
+    var fv = freqNow(now)
     g.cancelScheduledValues(now)
     g.setValueAtTime(gv, now)
     g.linearRampToValueAtTime(0, now + E.FADE)
     f.cancelScheduledValues(now)
     f.setValueAtTime(fv, now)
+    env = { fade: true, t: now, g0: gv, hz: fv }
   }
 
   /** One fixed tone (or the same length of silence) starting shortly; resolves when it is over. */
@@ -191,6 +215,7 @@
       g.setValueAtTime(E.GAIN, t + secs - E.FADE)
       g.linearRampToValueAtTime(0, t + secs)
     }
+    env = { t: t, secs: secs, hz0: hz, hz1: hz, audible: audible, prevHz: freqNow(ctx.currentTime), before: env && env.fade ? env : null }
     return wait((t - ctx.currentTime + secs) * 1000 + 60).then(function () {
       if (id !== run) throw 'stale'
     })
@@ -270,6 +295,7 @@
     g.linearRampToValueAtTime(E.GAIN, t0 + E.FADE)
     g.setValueAtTime(E.GAIN, t0 + dur - E.FADE)
     g.linearRampToValueAtTime(0, t0 + dur)
+    env = { t: t0, secs: dur, hz0: hz, hz1: E.LOW, audible: true, prevHz: freqNow(ctx.currentTime), before: env && env.fade ? env : null }
     sweep = { t0: t0, from: hz }
     say.textContent = T.sweep
     tapnow.textContent = T.tapnow
