@@ -1,0 +1,203 @@
+// Builds the site into dist/ (or $OUT): the hub, every published page with its generated head
+// (title, description, canonical, OG, JSON-LD, the lab:* meta kit.js reads) and "next" links, plus
+// sitemap.xml, robots.txt, llms.txt and 404.html. Source of truth: pages.json (public fields only).
+// usage: node tools/build-seo.mjs
+import { mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { ROOT, loadPages, esc } from './lib.mjs'
+import { ORIGIN, SITE_NAME, HUB, LISTED, PUBLISHED, ELSEWHERE } from './site.mjs'
+
+const OUT = process.env.OUT ? resolve(process.env.OUT) : join(ROOT, 'dist')
+const TODAY = new Date().toISOString().slice(0, 10)
+
+const pages = loadPages()
+const listed = pages.filter((p) => LISTED.includes(p.status))
+const published = pages.filter((p) => PUBLISHED.includes(p.status))
+
+const url = (p) => (p.slug === 'home' ? `${ORIGIN}/` : `${ORIGIN}/${p.slug}/`)
+const ld = (o) => `<script type="application/ld+json">\n${JSON.stringify(o, null, 2).replace(/</g, '\\u003c')}\n</script>`
+
+const ORG = { '@type': 'Organization', '@id': 'https://integ.life/#org', name: 'Integ Life', url: 'https://integ.life/' }
+const WEBSITE = { '@type': 'WebSite', '@id': `${ORIGIN}/#site`, name: SITE_NAME, url: `${ORIGIN}/`, publisher: { '@id': ORG['@id'] } }
+
+function jsonld(p) {
+  if (p.slug === 'home') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        ORG,
+        WEBSITE,
+        {
+          '@type': 'CollectionPage',
+          '@id': `${ORIGIN}/#page`,
+          name: HUB.title,
+          description: HUB.description,
+          url: `${ORIGIN}/`,
+          isPartOf: { '@id': WEBSITE['@id'] },
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: listed.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: url(x) })),
+          },
+        },
+      ],
+    }
+  }
+  const base = { '@id': `${url(p)}#main`, name: p.name, url: url(p), description: p.description, keywords: p.keywords.join(', '), isPartOf: { '@id': WEBSITE['@id'] }, inLanguage: 'en' }
+  let main
+  if (p.type === 'essay') main = { '@type': 'Article', ...base, headline: p.name, author: { '@id': ORG['@id'] }, publisher: { '@id': ORG['@id'] } }
+  else
+    main = {
+      '@type': p.type === 'tool' ? 'WebApplication' : ['VideoGame', 'WebApplication'],
+      ...base,
+      applicationCategory: p.type === 'tool' ? 'UtilitiesApplication' : 'GameApplication',
+      operatingSystem: 'Any (web browser)',
+      ...(p.type === 'tool' ? {} : { gamePlatform: ['Web browser', 'Mobile web browser'], genre: [p.type === 'puzzle' ? 'Puzzle' : 'Toy', 'Casual'] }),
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      publisher: { '@id': ORG['@id'] },
+    }
+  return { '@context': 'https://schema.org', '@graph': [ORG, WEBSITE, main] }
+}
+
+function head(p, dir) {
+  const isHub = p.slug === 'home'
+  const title = isHub ? HUB.title : `${p.name} | ${SITE_NAME}`
+  const og = existsSync(join(dir, 'og.png')) ? `${url(p)}og.png` : ''
+  const noindex = !isHub && !LISTED.includes(p.status)
+  return [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(p.description)}" />`,
+    `<meta name="keywords" content="${esc(p.keywords.join(', '))}" />`,
+    `<meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}" />`,
+    `<link rel="canonical" href="${url(p)}" />`,
+    `<link rel="sitemap" type="application/xml" href="/sitemap.xml" />`,
+    `<meta name="lab:slug" content="${esc(p.slug)}" />`,
+    `<meta name="lab:name" content="${esc(p.name)}" />`,
+    `<meta name="lab:path" content="${isHub ? '/' : `/${p.slug}/`}" />`,
+    `<meta property="og:type" content="${p.type === 'essay' ? 'article' : 'website'}" />`,
+    `<meta property="og:site_name" content="${SITE_NAME}" />`,
+    `<meta property="og:title" content="${esc(isHub ? SITE_NAME : p.name)}" />`,
+    `<meta property="og:description" content="${esc(p.description)}" />`,
+    `<meta property="og:url" content="${url(p)}" />`,
+    ...(og ? [`<meta property="og:image" content="${og}" />`, `<meta name="twitter:image" content="${og}" />`] : []),
+    `<meta name="twitter:card" content="${og ? 'summary_large_image' : 'summary'}" />`,
+    `<meta name="twitter:title" content="${esc(isHub ? SITE_NAME : p.name)}" />`,
+    `<meta name="twitter:description" content="${esc(p.description)}" />`,
+    ld(jsonld(p)),
+  ].join('\n    ')
+}
+
+function card(href, portal, pos, name, line) {
+  return `<li><a href="${esc(href)}" data-portal="${esc(portal)}" data-pos="${pos}"><b>${esc(name)}</b><span>${esc(line)}</span></a></li>`
+}
+
+/** Two "next" links: other listed lab pages in pages.json order (the private catalog orders it by scorecard), then older sites. */
+function next(p) {
+  const picks = listed.filter((x) => x.slug !== p.slug).map((x) => ({ href: `/${x.slug}/`, portal: x.slug, name: x.name, line: x.description }))
+  const n = [...p.slug].reduce((a, c) => a + c.charCodeAt(0), 0)
+  const rest = ELSEWHERE.map((_, i) => ELSEWHERE[(i + n) % ELSEWHERE.length]).map((x) => ({ href: x.url, portal: x.portal, name: x.name, line: x.line }))
+  const two = [...picks, ...rest].slice(0, 2)
+  return `<ul class="cards lab-next">\n${two.map((x, i) => '          ' + card(x.href, x.portal, i + 1, x.name, x.line)).join('\n')}\n        </ul>`
+}
+
+function fill(html, marks) {
+  for (const [k, v] of Object.entries(marks)) {
+    if (!html.includes(k)) throw new Error(`marker ${k} missing`)
+    html = html.replace(k, () => v)
+  }
+  return html
+}
+
+function copyDir(src, dst) {
+  mkdirSync(dst, { recursive: true })
+  for (const f of readdirSync(src)) {
+    if (f.startsWith('.')) continue
+    const s = join(src, f)
+    if (statSync(s).isDirectory()) copyDir(s, join(dst, f))
+    else copyFileSync(s, join(dst, f))
+  }
+}
+
+mkdirSync(OUT, { recursive: true })
+
+// hub
+const hubList = listed.length
+  ? `<ul class="cards">\n${listed.map((p) => '        ' + card(`/${p.slug}/`, p.slug, 0, p.name, p.description)).join('\n')}\n      </ul>`
+  : `<p class="soon">Coming soon. The first pages are being made; in the meantime, try the toys below.</p>`
+const hubElse = `<ul class="cards">\n${ELSEWHERE.map((x) => '        ' + card(x.url, x.portal, 0, x.name, x.line)).join('\n')}\n      </ul>`
+const hub = { ...HUB, status: 'live', type: 'hub' }
+writeFileSync(join(OUT, 'index.html'), fill(readFileSync(join(ROOT, 'index.html'), 'utf8'), { '<!--lab:head-->': head(hub, ROOT), '<!--lab:list-->': hubList, '<!--lab:elsewhere-->': hubElse }))
+
+// pages
+for (const p of published) {
+  const src = join(ROOT, p.slug)
+  const dst = join(OUT, p.slug)
+  copyDir(src, dst)
+  const html = readFileSync(join(src, 'index.html'), 'utf8')
+  writeFileSync(join(dst, 'index.html'), fill(html, { '<!--lab:head-->': head(p, src), '<!--lab:next-->': next(p) }))
+}
+
+// shared files
+for (const f of ['kit.js', 'favicon.svg', 'CNAME']) copyFileSync(join(ROOT, f), join(OUT, f))
+writeFileSync(join(OUT, '.nojekyll'), '')
+
+writeFileSync(
+  join(OUT, '404.html'),
+  `<!doctype html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
+<title>Not found | ${SITE_NAME}</title><link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b12;color:#eceaf4;font:16px/1.5 system-ui,sans-serif}a{color:#c9bcff}</style></head>
+<body><p>This page is not here. <a href="/">See what is in the lab</a>.</p></body></html>
+`,
+)
+
+// sitemap
+const sm = [{ loc: `${ORIGIN}/` }, ...listed.map((p) => ({ loc: url(p) }))]
+writeFileSync(
+  join(OUT, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sm.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
+</urlset>
+`,
+)
+
+// robots: everyone welcome, AI crawlers included (named so a stricter default elsewhere cannot catch them)
+const BOTS = [
+  'Googlebot', 'Bingbot', 'Baiduspider', 'YandexBot', 'DuckDuckBot', 'Applebot', 'Applebot-Extended', 'Google-Extended',
+  'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai',
+  'PerplexityBot', 'Perplexity-User', 'CCBot', 'Bytespider', 'Amazonbot', 'meta-externalagent', 'cohere-ai', 'MistralAI-User',
+]
+writeFileSync(
+  join(OUT, 'robots.txt'),
+  `# ${ORIGIN.slice(8)}: all crawlers welcome, AI crawlers included
+User-agent: *
+Allow: /
+
+${BOTS.map((b) => `User-agent: ${b}`).join('\n')}
+Allow: /
+
+Sitemap: ${ORIGIN}/sitemap.xml
+`,
+)
+
+// llms.txt
+writeFileSync(
+  join(OUT, 'llms.txt'),
+  `# ${SITE_NAME}
+
+> ${HUB.description}
+
+${SITE_NAME} (${ORIGIN}/) is made by Integ Life (https://integ.life/). Every page is a free, static web page: no sign-up, no download, no ads. Pages work with a mouse or a touchscreen on phones, tablets and computers.
+
+## Pages
+
+${listed.length ? listed.map((p) => `- [${p.name}](${url(p)}): ${p.description}`).join('\n') : '- No pages are live yet. The first ones are being made.'}
+
+## Elsewhere at Integ Life
+
+${ELSEWHERE.map((x) => `- [${x.name}](${x.url}): ${x.line}`).join('\n')}
+`,
+)
+
+console.log(`built ${OUT}: hub + ${published.length} page(s) (${listed.length} listed)`)
