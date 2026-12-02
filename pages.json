@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "slug": "million-tokens",
+    "name": "Million Tokens",
+    "type": "tool",
+    "status": "live",
+    "description": "1 million tokens is about 750,000 English words (600,000–800,000), about 1,500 pages or one King James Bible; in Chinese roughly 1,000,000 characters. Pick any token count and see it as words, pages, books, lines of code and MB.",
+    "keywords": [
+      "1 million tokens to words",
+      "how many words is 1 million tokens",
+      "tokens to pages",
+      "tokens to words calculator",
+      "200k context window in words",
+      "128k tokens to pages",
+      "1 million tokens to lines of code",
+      "1 million tokens to mb",
+      "how many tokens is the bible"
+    ]
+  }
+]

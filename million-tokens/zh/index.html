@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN" class="nojs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b12" />
+    <script>document.documentElement.className = ''</script>
+    <!-- The build fills only ../index.html; this head is written by tools/prerender-million-tokens.mjs. -->
+    <!--mt:head--><title>100万token是多少字？Token 换算成汉字、页数、MB | Integ Lab</title>
+    <meta name="description" content="100万 token 约 100 万个汉字（不同模型 50 万–200 万），约 1,250 页、1.4 部《红楼梦》、3 MB；英文约 75 万个词。选一个 token 数，看它是多少字、多少页、几本书、多少行代码。" />
+    <meta name="keywords" content="100万token是多少字, 100万token相当于多少汉字, token换算汉字, 一个token多少字, token换算器, 上下文窗口1m是多少, 100万token是多少mb" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://lab.integ.life/million-tokens/zh/" />
+    <link rel="alternate" hreflang="en" href="https://lab.integ.life/million-tokens/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://lab.integ.life/million-tokens/zh/" />
+    <link rel="alternate" hreflang="x-default" href="https://lab.integ.life/million-tokens/" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <meta name="lab:slug" content="million-tokens" />
+    <meta name="lab:name" content="Million Tokens" />
+    <meta name="lab:path" content="/million-tokens/zh/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="Integ Lab" />
+    <meta property="og:title" content="100万token是多少字？" />
+    <meta property="og:description" content="100万 token 约 100 万个汉字（不同模型 50 万–200 万），约 1,250 页、1.4 部《红楼梦》、3 MB；英文约 75 万个词。选一个 token 数，看它是多少字、多少页、几本书、多少行代码。" />
+    <meta property="og:url" content="https://lab.integ.life/million-tokens/zh/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="100万token是多少字？" />
+    <meta name="twitter:description" content="100万 token 约 100 万个汉字（不同模型 50 万–200 万），约 1,250 页、1.4 部《红楼梦》、3 MB；英文约 75 万个词。选一个 token 数，看它是多少字、多少页、几本书、多少行代码。" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://integ.life/#org",
+      "name": "Integ Life",
+      "url": "https://integ.life/"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://lab.integ.life/#site",
+      "name": "Integ Lab",
+      "url": "https://lab.integ.life/"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://lab.integ.life/million-tokens/zh/#main",
+      "name": "100万token是多少字？",
+      "url": "https://lab.integ.life/million-tokens/zh/",
+      "description": "100万 token 约 100 万个汉字（不同模型 50 万–200 万），约 1,250 页、1.4 部《红楼梦》、3 MB；英文约 75 万个词。选一个 token 数，看它是多少字、多少页、几本书、多少行代码。",
+      "keywords": "100万token是多少字, 100万token相当于多少汉字, token换算汉字, 一个token多少字, token换算器, 上下文窗口1m是多少, 100万token是多少mb",
+      "isPartOf": {
+        "@id": "https://lab.integ.life/#site"
+      },
+      "inLanguage": "zh-CN",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (web browser)",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": 0,
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@id": "https://integ.life/#org"
+      }
+    }
+  ]
+}
+</script><!--/mt:head-->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>100万token是多少字？一百万 token 有多大</h1>
+      <p class="lede">选个数，看它到底是多少字。</p>
+
+      <section class="tool" aria-label="Token 换算">
+        <div class="presets needs-js" role="group" aria-label="数量">
+          <button type="button" data-n="1000">1K</button>
+          <button type="button" data-n="8000">8K</button>
+          <button type="button" data-n="32000">32K</button>
+          <button type="button" data-n="128000">128K</button>
+          <button type="button" data-n="200000">200K</button>
+          <button type="button" data-n="1000000" aria-pressed="true">1M</button>
+          <button type="button" data-custom>自定义</button>
+        </div>
+        <div class="row2 needs-js">
+          <div class="basis" role="group" aria-label="这是什么文字">
+            <button type="button" data-b="en" lang="en">English</button>
+            <button type="button" data-b="zh" aria-pressed="true">中文</button>
+            <button type="button" data-b="code">代码</button>
+          </div>
+          <span class="hint">估算值，不是分词器</span>
+        </div>
+
+        <div class="big" aria-live="polite"><span id="nbig"><!--mt:big-->1,000,000<!--/mt:big--></span> <small>token ≈</small></div>
+        <div id="scene" class="scene" aria-hidden="true"><!--mt:scene--><div class="pile hlm" style="--z:2.1"><i class="book hlm" style="--i:0"><em>红楼梦</em></i><i class="book hlm part" style="--i:1;--f:0.38"></i></div><!--/mt:scene--></div>
+        <p id="headline" class="headline"><!--mt:headline-->约 1.4 部《红楼梦》。<!--/mt:headline--></p>
+        <p id="joke" class="joke"><!--mt:joke-->搜索框里真有人问：100万token一天就用完了。<!--/mt:joke--></p>
+        <div id="cells" class="cells"><!--mt:cells--><div class="cell na" data-k="words"><span class="k">英文词</span><b class="v">—</b><span class="r"></span></div><div class="cell" data-k="chars"><span class="k">汉字</span><b class="v">约 100 万</b><span class="r">50 万–200 万</span></div><div class="cell" data-k="pages"><span class="k">页数</span><b class="v">约 1,250</b><span class="r">630–2,500</span><span class="s">每页 800 字</span></div><div class="cell" data-k="books"><span class="k">书</span><b class="v">约 1.4 部《红楼梦》</b><span class="r">0.69–2.8 部《红楼梦》</span><span class="s">每部约 72.5 万字</span></div><div class="cell na" data-k="lines"><span class="k">代码行</span><b class="v">—</b><span class="r"></span></div><div class="cell" data-k="mb"><span class="k">纯文本大小</span><b class="v">约 3 MB</b><span class="r">1.5–6 MB</span></div><!--/mt:cells--></div>
+
+        <div class="dial needs-js">
+          <input id="slider" type="range" min="0" max="1000" step="1" value="667" aria-label="Token 数（对数刻度，100 到 1 亿）" />
+          <div class="ends"><span>100</span><span>1 万</span><span>100 万</span><span>1 亿</span></div>
+          <label class="field">Token 数 <input id="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="13" value="1,000,000" autocomplete="off" /></label>
+        </div>
+        <label class="field price needs-js">你自己的价格：每 100 万 token（可不填） <input id="price" type="text" inputmode="decimal" maxlength="10" autocomplete="off" placeholder="例如 3" /> <span>→ 这么多要 <output id="cost">—</output></span></label>
+
+        <div class="actions needs-js">
+          <button type="button" id="mk" class="primary">Token 换算单</button>
+          <button type="button" id="share">分享这个数</button>
+        </div>
+        <div id="receipt" class="needs-js" hidden>
+          <div id="slip"></div>
+          <div class="actions">
+            <button type="button" id="copy">复制</button>
+            <button type="button" id="save">保存图片</button>
+          </div>
+        </div>
+        <div class="toast needs-js" id="toast" aria-live="polite"></div>
+        <div data-lab-react></div>
+      </section>
+
+      <p class="answer"><!--mt:answer-->100万 token 约等于 100 万个汉字（不同模型 50 万–200 万），约 1,250 页、1.4 部《红楼梦》、3 MB；换成英文约 75 万个词，约一本钦定版《圣经》。<!--/mt:answer--></p>
+
+      <h2>Token 换算表：1K 到 100 万</h2>
+      <p>每格先给常用估算，下面小字是范围。英文页按单倍行距算。</p>
+      <div class="tablewrap"><!--mt:table--><table class="conv"><thead><tr><th scope="col">Token 数</th><th scope="col">英文词</th><th scope="col">页（英文）</th><th scope="col">汉字</th><th scope="col">页（中文）</th><th scope="col">代码行</th></tr></thead><tbody>
+<tr><th scope="row">1,000<small>1,000</small></th><td>750<small>600–800</small></td><td>1.5<small>1.2–1.6</small></td><td>1,000<small>500–2,000</small></td><td>1.3<small>0.63–2.5</small></td><td>100<small>71–140</small></td></tr>
+<tr><th scope="row">8,000<small>8,000</small></th><td>6,000<small>4,800–6,400</small></td><td>12<small>9.6–13</small></td><td>8,000<small>4,000–1.6 万</small></td><td>10<small>5–20</small></td><td>800<small>570–1,140</small></td></tr>
+<tr><th scope="row">3.2万<small>32,000</small></th><td>2.4 万<small>1.92 万–2.56 万</small></td><td>48<small>38–51</small></td><td>3.2 万<small>1.6 万–6.4 万</small></td><td>40<small>20–80</small></td><td>3,200<small>2,290–4,570</small></td></tr>
+<tr><th scope="row">12.8万<small>128,000</small></th><td>9.6 万<small>7.68 万–10.2 万</small></td><td>190<small>150–200</small></td><td>12.8 万<small>6.4 万–25.6 万</small></td><td>160<small>80–320</small></td><td>1.28 万<small>9,140–1.83 万</small></td></tr>
+<tr><th scope="row">20万<small>200,000</small></th><td>15 万<small>12 万–16 万</small></td><td>300<small>240–320</small></td><td>20 万<small>10 万–40 万</small></td><td>250<small>130–500</small></td><td>2 万<small>1.43 万–2.86 万</small></td></tr>
+<tr><th scope="row">100万<small>1,000,000</small></th><td>75 万<small>60 万–80 万</small></td><td>1,500<small>1,200–1,600</small></td><td>100 万<small>50 万–200 万</small></td><td>1,250<small>630–2,500</small></td><td>10 万<small>7.14 万–14.3 万</small></td></tr>
+</tbody></table><!--/mt:table--></div>
+
+      <!--mt:prose--><h2>100万 token 是多少行代码、多少 MB？</h2>
+<p>按每行约 10 个 token 算，100万 token 约 10 万行代码（7.14 万–14.3 万）。存成纯文本：中文约 3 MB（每个汉字 3 个字节，范围 1.5–6 MB），英文约 4 MB，代码约 4 MB。</p>
+<h2>128K、200K 上下文窗口能放多少？</h2>
+<p>128K 约 12.8 万汉字（160 页）或 9.6 万英文词（190 页）；200K 约 20 万汉字（250 页）或 15 万英文词（300 页，约 1.7 本小说）。</p><!--/mt:prose-->
+
+      <section>
+        <h2>常见问题</h2>
+        <!--mt:faq--><h3>一个 token 是多少字？</h3>
+<p>中文：不同模型差别很大，1 个 token 约 0.5 到 2 个汉字，本页取中间值 1 个 token ≈ 1 个汉字，所以 100万 token 约 100 万字（50 万–200 万）。英文：1 个 token 约 0.75 个词（0.6–0.8），100万 token 约 75 万词。</p>
+<h3>为什么中文的换算和英文不一样？</h3>
+<p>分词器是按文本片段切的。专门照顾中文的分词器，常见汉字和词组常常一个 token 就装下 1.5 到 2 个字；通用的老分词器一个汉字可能要 1 到 2 个 token。我们用两个公开分词器数过《红楼梦》，每个 token 分别是 0.6 和 0.84 个汉字。所以中文只能给一个宽范围。</p>
+<h3>200K（20万）上下文窗口是多少页？</h3>
+<p>按中文算约 20 万字、约 250 页（每页 800 字）；按英文算约 15 万词、约 300 页，约 1.7 本小说。128K 约 190 页英文。</p>
+<h3>为什么只是估算？</h3>
+<p>本页不做真正的分词，也不调用任何模型。同一段文字，换一个模型 token 数就不一样；页数还取决于字号和排版。这里的系数来自几家模型服务商文档里的经验值，加上我们用两个公开分词器数公版书的结果，所以每个数都写“约”并给出范围。要精确数字，请用你所用模型的计数接口。</p>
+<h3>代码怎么算？</h3>
+<p>按每行非空代码约 10 个 token（7–14）算，100万 token 约 10 万行代码（7.14 万–14.3 万），约 4 MB。我们数了八个常见开源项目的源文件，每个非空行 7 到 11.2 个 token。</p><!--/mt:faq-->
+      </section>
+
+      <details class="method" id="method">
+        <summary>怎么估的</summary>
+        <!--mt:method--><table class="conv method"><thead><tr><th scope="col">基准</th><th scope="col">每 token</th><th scope="col">范围</th><th scope="col">页</th><th scope="col">字节</th><th scope="col">参照</th></tr></thead><tbody>
+<tr><th scope="row">英文</th><td>1 token ≈ 0.75 词</td><td>0.6–0.8</td><td>每页 500 词</td><td>4 字节/token（3–4.5）</td><td>小说 90,000 词；KJV《圣经》783,137 词</td></tr>
+<tr><th scope="row">中文</th><td>1 token ≈ 1 个汉字</td><td>0.5–2</td><td>每页 800 字</td><td>3 字节/汉字</td><td>《红楼梦》724,619 字</td></tr>
+<tr><th scope="row">代码</th><td>每行约 10 token</td><td>7–14 token/行</td><td>不算页</td><td>4 字节/token（3.5–5）</td><td>—</td></tr>
+</tbody></table>
+<ul class="notes">
+<li>英文：几家模型服务商文档的经验值是 100 个 token 约 60–80 个词，常说的是 75 个。我们用两个公开分词器数了五本公版英文书（含 KJV《圣经》），每个 token 0.686–0.747 个词。</li>
+<li>中文：服务商文档的说法从“1 个汉字约 0.6 个 token”到“1 个 token 约 1.5–2 个汉字”；我们数《红楼梦》得到 0.6 和 0.84 个汉字/token。默认的 1.0 是中间值，范围放宽到 0.5–2。</li>
+<li>代码：没有找到可靠的公开经验值，是我们自己数的：八个开源项目的源文件，每个非空行 7–11.2 个 token，合计 9.1，取整用 10。</li>
+<li>页：英文按单倍行距 12 磅一页约 500 词；中文每页 800 字是排版假设（公文格式一页 616 字，小字号 A4 能排得更多），是这里最弱的一个数。</li>
+<li>书：KJV《圣经》783,137 词是常引用的统计；小说按 90,000 词（出版界常说 8 万到 9 万）；《红楼梦》是我们数的公版 120 回本汉字数，不含标点。</li>
+<li>MB 按 1 MB = 1,000,000 字节，纯文本 UTF-8。</li>
+</ul><!--/mt:method-->
+      </details>
+      <p><a href="../" hreflang="en" lang="en">English: How many words is 1 million tokens?</a></p>
+
+      <section>
+        <h2>下一个</h2>
+        <ul class="cards lab-next">
+          <li><a href="/" data-portal="home" data-pos="1"><b>Integ Lab</b><span>更多小网页：玩具、谜题、可视化文章和小工具。</span></a></li>
+          <li><a href="https://elements.integ.life/" data-portal="elements" data-pos="2"><b>Say the Elements</b><span>听元素周期表里每个元素怎么读。</span></a></li>
+        </ul>
+      </section>
+
+      <footer><a href="/" data-portal="home" data-pos="0">Integ Lab 首页</a> · 不需要账号，不收集个人信息；最多有匿名的使用统计。</footer>
+    </main>
+    <!--mt:faqld--><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "zh-CN",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "一个 token 是多少字？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "中文：不同模型差别很大，1 个 token 约 0.5 到 2 个汉字，本页取中间值 1 个 token ≈ 1 个汉字，所以 100万 token 约 100 万字（50 万–200 万）。英文：1 个 token 约 0.75 个词（0.6–0.8），100万 token 约 75 万词。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么中文的换算和英文不一样？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "分词器是按文本片段切的。专门照顾中文的分词器，常见汉字和词组常常一个 token 就装下 1.5 到 2 个字；通用的老分词器一个汉字可能要 1 到 2 个 token。我们用两个公开分词器数过《红楼梦》，每个 token 分别是 0.6 和 0.84 个汉字。所以中文只能给一个宽范围。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "200K（20万）上下文窗口是多少页？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "按中文算约 20 万字、约 250 页（每页 800 字）；按英文算约 15 万词、约 300 页，约 1.7 本小说。128K 约 190 页英文。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么只是估算？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "本页不做真正的分词，也不调用任何模型。同一段文字，换一个模型 token 数就不一样；页数还取决于字号和排版。这里的系数来自几家模型服务商文档里的经验值，加上我们用两个公开分词器数公版书的结果，所以每个数都写“约”并给出范围。要精确数字，请用你所用模型的计数接口。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "代码怎么算？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "按每行非空代码约 10 个 token（7–14）算，100万 token 约 10 万行代码（7.14 万–14.3 万），约 4 MB。我们数了八个常见开源项目的源文件，每个非空行 7 到 11.2 个 token。"
+      }
+    }
+  ]
+}
+</script><!--/mt:faqld-->
+    <script src="/kit.js" defer></script>
+    <script src="../convert.js" defer></script>
+    <script src="../page.js" defer></script>
+  </body>
+</html>
