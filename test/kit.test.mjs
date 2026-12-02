@@ -271,6 +271,16 @@ test('share: copy link when there is no share sheet; cancelled shares send nothi
   assert.equal(events(c.w, 'share_done').length, 0)
 })
 
+test('share: hash rides after the query and never reaches the dataLayer', async () => {
+  let shared
+  const { w, lab } = load({ nav: { share: async (d) => (shared = d) } })
+  assert.equal(await lab.share({ text: 'news', hash: 'm=WlpNQVJLRVJaWg' }), 'native')
+  assert.equal(shared.url, 'https://lab.integ.life/demo/?r=n1#m=WlpNQVJLRVJaWg')
+  assert.doesNotMatch(JSON.stringify(calls(w)), /WlpNQVJLRVJaWg|#m=/)
+  assert.equal(lab.link({ hash: 'm=x' }), 'https://lab.integ.life/demo/?r=c1#m=x')
+  assert.equal(load({ search: '?r=n2' }).lab.link({ query: 'k=1' }), 'https://lab.integ.life/demo/?k=1&r=c3')
+})
+
 test('utm_source passes through only when whitelisted', () => {
   const hn = load({ search: '?utm_source=hn' })
   assert.equal(events(hn.w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/?utm_source=hn&utm_medium=community')

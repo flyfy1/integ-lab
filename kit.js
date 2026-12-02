@@ -17,7 +17,7 @@
  * Event params are numbers or short lowercase enums only. Anything else is dropped here, so user text can
  * never reach GA even by mistake.
  *
- * Page API (window.Lab): play(), deep(), done(), share({ text, title, query }), track(name, params),
+ * Page API (window.Lab): play(), deep(), done(), share({ text, title, query, hash }), link({ query, hash }), track(name, params),
  * react('up' | 'down'), store.get(key), store.set(key, value), slug, name, enabled.
  */
 ;(function (root, factory) {
@@ -252,14 +252,19 @@
   }
 
   // ---- share ----
-  /** opts: { title, text, query ('k=12', the state a friend lands in), from (enum) }. Resolves 'native' | 'copy' | null. */
+  /**
+   * opts: { title, text, query ('k=12', the state a friend lands in), hash (state kept out of every request:
+   * 'm=...' becomes #m=...), from (enum) }. Resolves 'native' | 'copy' | null.
+   */
   function share(opts) {
     opts = opts || {}
     var hop = landing ? Math.min(9, landing.hop + 1) : 1
     var nav = w.navigator || {}
     var useNative = typeof nav.share === 'function'
     var query = (opts.query ? String(opts.query).replace(/^\?/, '') + '&' : '') + 'r=' + (useNative ? 'n' : 'c') + hop
-    var url = 'https://' + HOST + path + '?' + query
+    // hash: page state that must never leave the browser (a fragment is not sent to any server, nor to GA)
+    var hash = opts.hash ? '#' + String(opts.hash).replace(/^#/, '') : ''
+    var url = 'https://' + HOST + path + '?' + query + hash
     var from = typeof opts.from === 'string' ? opts.from : 'button'
     function sent(method) {
       track('share_done', { method: method, hop: hop, from: from })
@@ -293,6 +298,14 @@
     return Promise.resolve(null)
   }
 
+  /** The link share() copies when there is no share sheet (r=c<hop>), for a page that also shows it in a field. */
+  function link(opts) {
+    opts = opts || {}
+    var hop = landing ? Math.min(9, landing.hop + 1) : 1
+    var query = (opts.query ? String(opts.query).replace(/^\?/, '') + '&' : '') + 'r=c' + hop
+    return 'https://' + HOST + path + '?' + query + (opts.hash ? '#' + String(opts.hash).replace(/^#/, '') : '')
+  }
+
   // ---- cross-links ----
   if (d.addEventListener) {
     d.addEventListener('click', function (e) {
@@ -311,6 +324,7 @@
     deep: deep,
     done: done,
     share: share,
+    link: link,
     react: react,
     store: {
       get: function (k) {
