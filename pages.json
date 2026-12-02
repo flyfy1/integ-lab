@@ -46,5 +46,34 @@
     ],
     "title": "Digital Scratch-Off Gender Reveal (Free)",
     "title_zh": "电子刮开卡：宝宝性别揭晓（免费）"
+  },
+  {
+    "slug": "acre-size",
+    "name": "How Big Is an Acre",
+    "type": "essay",
+    "status": "live",
+    "description": "1 acre is 43,560 sq ft (4,046.86 m²): a square 208.7 ft on each side, about 0.76 of an American football field. Pick any area in acres, hectares, m², sq ft or 亩 and see it drawn to scale next to football fields, tennis courts and parking spaces.",
+    "keywords": [
+      "how big is an acre visually",
+      "what does an acre look like",
+      "how big is an acre compared to a football field",
+      "how big is half an acre",
+      "how big is a quarter acre lot",
+      "hectare vs acre",
+      "how big is a hectare visually",
+      "acres to square feet"
+    ],
+    "title": "How Big Is an Acre? See It to Scale, Next to a Football Field",
+    "title_zh": "一亩地有多大？按真实比例画给你看",
+    "description_zh": "1 亩 = 666.67 平方米，约 1.6 个篮球场，画成正方形边长 25.82 米；1 公顷 = 15 亩。选一个面积（亩、分、公顷、平方米、英亩），看它按比例画成草地，旁边摆着篮球场、足球场和停车位。",
+    "keywords_zh": [
+      "一亩地有多大",
+      "一亩地有多大参照物",
+      "一亩地相当于几个篮球场",
+      "一亩三分地是多大",
+      "一公顷有多大",
+      "一公顷等于多少亩",
+      "一亩是多少平方米"
+    ]
   }
 ]
