@@ -46,5 +46,32 @@
     ],
     "title": "Digital Scratch-Off Gender Reveal (Free)",
     "title_zh": "电子刮开卡：宝宝性别揭晓（免费）"
+  },
+  {
+    "slug": "ear-age",
+    "name": "Ear Age",
+    "type": "toy",
+    "status": "live",
+    "description": "How old are your ears? A free 40-second hearing age test in the browser: a high tone slides down from 20 kHz, tap when you hear it, and get your top note in kHz and a rough ear age. For fun, not a hearing test.",
+    "keywords": [
+      "how old are your ears test",
+      "how old are my ears",
+      "hearing age test",
+      "hearing age test online free",
+      "high frequency hearing test",
+      "how high can you hear test",
+      "mosquito tone test"
+    ],
+    "title": "How Old Are Your Ears? Hearing Age Test (Free, 40 s)",
+    "title_zh": "听力年龄测试：你的耳朵几岁？",
+    "description_zh": "免费的听力年龄测试，40 秒出结果：一个很高的音从 20 kHz 往下降，一听到就点，看你最高能听到多少赫兹、耳朵大约几岁。图个乐，不是听力检查。",
+    "keywords_zh": [
+      "听力年龄测试",
+      "耳朵年龄测试",
+      "听力范围测试",
+      "听力音频测试",
+      "高频听力测试",
+      "蚊音测试"
+    ]
   }
 ]
