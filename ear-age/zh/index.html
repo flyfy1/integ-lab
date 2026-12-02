@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN" class="nojs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#17110c" />
+    <script>document.documentElement.className = ''</script>
+    <!-- The build writes this head from pages.json (title_zh, description_zh, keywords_zh). -->
+    <!--lab:head-->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "zh-CN",
+  "mainEntity": [
+    { "@type": "Question", "name": "准不准？", "acceptedAnswer": { "@type": "Answer", "text": "不准。喇叭或耳机、浏览器、环境和你点得快不快都会影响结果，年龄对照也只是网上流传的经验说法，不是测出来的标准。图个乐，不是听力检查。" } },
+    { "@type": "Question", "name": "为什么要戴耳机？", "acceptedAnswer": { "@type": "Answer", "text": "手机喇叭和很多小音箱放很高的音很弱，甚至放不出来，扫频中途没声音可能是喇叭的问题，不是耳朵的问题。有线耳机最好，蓝牙可能会削掉一部分最高的音。" } },
+    { "@type": "Question", "name": "为什么年纪大了听不到高音？", "acceptedAnswer": { "@type": "Answer", "text": "这是常见现象：年纪越大，最高的那些音通常最先听不到。" } },
+    { "@type": "Question", "name": "会不会伤耳朵？", "acceptedAnswer": { "@type": "Answer", "text": "音量很低而且固定，每个音都有淡入淡出，整个过程不到 40 秒。音量放在平时听歌的大小就好，不要为了听到更多而调大。" } },
+    { "@type": "Question", "name": "老电视的那声“滋——”是怎么回事？", "acceptedAnswer": { "@type": "Answer", "text": "显像管电视是一行一行画出画面的。PAL 制式（中国用的）每秒 25 帧、每帧 625 行，也就是每秒 15,625 行；NTSC 制式是 525 行乘 29.97，约每秒 15,734 行。机器里有些部件按这个频率振动，就是很多人记得的那声细细的“滋——”。" } }
+  ]
+}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>听力年龄测试：你的耳朵几岁？</h1>
+      <p class="lede">40 秒的听力年龄测试：一个很高的音从 20 kHz 慢慢往下降，一听到就点，看看你最高能听到多少赫兹，耳朵大概多少岁。图个乐。</p>
+      <p class="banner" id="banner" hidden></p>
+
+      <div class="radio">
+        <button type="button" id="dial" disabled aria-label="调谐刻度盘。放音的时候，一听到就点这里任何地方。">
+          <span class="glass">
+            <span class="scale">
+              <span id="capped" hidden></span>
+              <span class="mark m1" style="left:63.75%"><b>15.6</b> · 老电视</span>
+              <span class="mark m2" style="left:75%"><b>17</b> · “蚊音”铃声</span>
+              <span class="mark m3" style="left:100%"><b>20+</b> · 只有狗听得到</span>
+              <span class="ticks"></span>
+              <span class="num" style="left:0%">8</span>
+              <span class="num" style="left:16.667%">10</span>
+              <span class="num" style="left:33.333%">12</span>
+              <span class="num" style="left:50%">14</span>
+              <span class="num" style="left:66.667%">16</span>
+              <span class="num" style="left:83.333%">18</span>
+              <span class="num" style="left:100%">20</span>
+              <span class="unit">kHz</span>
+              <span id="clip" hidden></span>
+              <span id="needle"></span>
+            </span>
+            <span id="readout" aria-hidden="true"></span>
+            <span id="dogs" hidden>狗已经开始烦了。</span>
+          </span>
+          <span class="tapnow" id="tapnow"></span>
+        </button>
+      </div>
+
+      <p id="say" aria-live="polite">按开始。一听到声音就点。</p>
+      <p class="vol">戴耳机更准。音量别调大。</p>
+
+      <div class="needs-js">
+        <div class="ctl" id="c-start">
+          <button type="button" class="knob" id="start">开始</button>
+        </div>
+        <fieldset class="out" id="out">
+          <legend>用什么听</legend>
+          <label><input type="radio" name="out" value="hp" checked /><span>耳机</span></label>
+          <label><input type="radio" name="out" value="sp" /><span>手机外放</span></label>
+          <label><input type="radio" name="out" value="bt" /><span>蓝牙</span></label>
+        </fieldset>
+        <div class="ctl" id="c-yn" hidden>
+          <button type="button" class="btn" id="yes">听到了</button>
+          <button type="button" class="btn ghost" id="no">没听到</button>
+        </div>
+        <div id="c-calib-no" hidden>
+          <div class="tip">取消静音（iPhone 看一下侧面的静音开关，它也会让网页没声音），音量放在平时听歌的大小，不要更大。然后再放一次。</div>
+          <div class="ctl"><button type="button" class="btn" id="replay">再放一次</button></div>
+        </div>
+        <div id="c-none" hidden>
+          <div class="tip">
+            <b>按步骤检查声音：</b>
+            <ol>
+              <li>确认设备没有静音。iPhone 侧面的静音开关也会让网页没声音。</li>
+              <li>确认声音从哪里出来：连着蓝牙耳机的话，声音在蓝牙耳机里。</li>
+              <li>按“再测一次”，先听那一下低音。音量放在平时听歌的大小，不要更大。</li>
+              <li>低音听得到、扫频时什么都听不到：可能是喇叭或耳机放不出这么高的音。手机外放和蓝牙常常会削掉高音。</li>
+            </ol>
+          </div>
+        </div>
+        <div id="c-result" hidden>
+          <p class="duel" id="duel" hidden></p>
+          <div class="cert" id="cert"></div>
+          <div class="ctl">
+            <button type="button" class="btn" id="share">分享</button>
+            <button type="button" class="btn ghost" id="save">存成图片</button>
+            <button type="button" class="btn ghost" id="again">再测一次</button>
+          </div>
+          <p id="share-status" aria-live="polite"></p>
+        </div>
+        <div data-lab-react hidden></div>
+      </div>
+
+      <section class="info">
+        <h2>听力年龄测试：测测你的耳朵几岁</h2>
+        <p>耳朵通常最先听不到最高的音。这一页放一个纯音，从很高的地方慢慢往下降，你刚听到的那一刻就是你的最高音。对应的“耳朵年龄”只是图个乐，不是听力检查。</p>
+        <h2>怎么用</h2>
+        <ol>
+          <li>戴上耳机，按开始。先放一下低音确认有声音；音量别动。</li>
+          <li>一个很高的音在 24 秒里从 20 kHz 降到 8 kHz。一听到就点刻度盘。</li>
+          <li>接着确认 3 下（其中 1 下是静音，防瞎点），然后拿到可以分享的耳朵证。</li>
+        </ol>
+
+        <h2>最高音和“耳朵年龄”</h2>
+        <table>
+          <thead><tr><th>最高能听到</th><th>耳朵大约</th></tr></thead>
+          <tbody>
+            <tr><td>19 kHz 以上</td><td>不到 20 岁</td></tr>
+            <tr><td>17 – 19 kHz</td><td>不到 25 岁</td></tr>
+            <tr><td>16 – 17 kHz</td><td>不到 30 岁</td></tr>
+            <tr><td>15 – 16 kHz</td><td>不到 40 岁</td></tr>
+            <tr><td>12 – 15 kHz</td><td>不到 50 岁</td></tr>
+            <tr><td>8 – 12 kHz</td><td>50 岁或以上</td></tr>
+          </tbody>
+          <caption>网上流传的经验说法，图个乐，不是医学标准。</caption>
+        </table>
+
+        <h2>常见问题</h2>
+        <h3>准不准？</h3>
+        <p>不准。喇叭或耳机、浏览器、环境和你点得快不快都会影响结果，年龄对照也只是网上流传的经验说法，不是测出来的标准。图个乐，不是听力检查。</p>
+        <h3>为什么要戴耳机？</h3>
+        <p>手机喇叭和很多小音箱放很高的音很弱，甚至放不出来，扫频中途没声音可能是喇叭的问题，不是耳朵的问题。有线耳机最好，蓝牙可能会削掉一部分最高的音。</p>
+        <h3>为什么年纪大了听不到高音？</h3>
+        <p>这是常见现象：年纪越大，最高的那些音通常最先听不到。</p>
+        <h3>会不会伤耳朵？</h3>
+        <p>音量很低而且固定，每个音都有淡入淡出，整个过程不到 40 秒。音量放在平时听歌的大小就好，不要为了听到更多而调大。</p>
+        <h3>老电视的那声“滋——”是怎么回事？</h3>
+        <p>显像管电视是一行一行画出画面的。PAL 制式（中国用的）每秒 25 帧、每帧 625 行，也就是每秒 15,625 行；NTSC 制式是 525 × 29.97，约每秒 15,734 行。机器里有些部件按这个频率振动，就是很多人记得的那声细细的“滋——”。</p>
+
+        <h2>下一个</h2>
+        <ul class="parent">
+          <li><a href="https://knock.integ.life/" data-portal="toy_knock" data-pos="1"><b>敲木鱼 Knock on Wood</b><span>另一个靠声音的小玩具：木鱼和木槌，笃，功德 +1。</span></a></li>
+          <li><a href="/million-tokens/zh/" data-portal="million-tokens" data-pos="2"><b>100万token是多少字？</b><span>选一个 token 数，看它是多少字、多少页、几本书。</span></a></li>
+        </ul>
+      </section>
+
+      <footer>
+        <p class="nottest">图个乐，不是听力检查。担心听力请去看医生。</p>
+        <p><a href="/ear-age/" hreflang="en" lang="en">English</a> · <a href="/" data-portal="home" data-pos="0">Integ Lab 更多页面</a> · 不用麦克风，不录音，不用注册。最多只统计匿名的使用次数。</p>
+      </footer>
+    </main>
+    <script src="../ear.js" defer></script>
+    <script src="/kit.js" defer></script>
+    <script src="../page.js" defer></script>
+  </body>
+</html>

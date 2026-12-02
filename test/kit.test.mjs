@@ -299,6 +299,11 @@ test('utm_source passes through only when whitelisted', () => {
   assert.equal(events(other.w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/')
 })
 
+test('utm_source=pinterest is accepted (any case)', () => {
+  const pin = load({ search: '?utm_source=Pinterest' })
+  assert.equal(events(pin.w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/?utm_source=pinterest&utm_medium=community')
+})
+
 test('?from=<site> from an older site: portal_arrive once, from taken out of the address bar', () => {
   const { w } = load({ search: '?from=knock&utm_source=hn' })
   assert.deepEqual(events(w, 'portal_arrive').map((e) => e[2]), [{ from: 'knock', to: 'demo', send_to: GA }])

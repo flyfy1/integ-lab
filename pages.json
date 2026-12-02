@@ -48,6 +48,62 @@
     "title_zh": "电子刮开卡：宝宝性别揭晓（免费）"
   },
   {
+    "slug": "ear-age",
+    "name": "Ear Age",
+    "type": "toy",
+    "status": "live",
+    "description": "How old are your ears? A free 40-second hearing age test in the browser: a high tone slides down from 20 kHz, tap when you hear it, and get your top note in kHz and a rough ear age. For fun, not a hearing test.",
+    "keywords": [
+      "how old are your ears test",
+      "how old are my ears",
+      "hearing age test",
+      "hearing age test online free",
+      "high frequency hearing test",
+      "how high can you hear test",
+      "mosquito tone test"
+    ],
+    "title": "How Old Are Your Ears? Hearing Age Test (Free, 40 s)",
+    "title_zh": "听力年龄测试：你的耳朵几岁？",
+    "description_zh": "免费的听力年龄测试，40 秒出结果：一个很高的音从 20 kHz 往下降，一听到就点，看你最高能听到多少赫兹、耳朵大约几岁。图个乐，不是听力检查。",
+    "keywords_zh": [
+      "听力年龄测试",
+      "耳朵年龄测试",
+      "听力范围测试",
+      "听力音频测试",
+      "高频听力测试",
+      "蚊音测试"
+    ]
+  },
+  {
+    "slug": "stop-at-ten",
+    "name": "Stop at Ten",
+    "type": "toy",
+    "status": "live",
+    "description": "The stop the timer at 10 seconds game: a red stopwatch display runs up from 0.00 and you hit the big button to stop it at exactly 10.00. Also 5.00 and 1.00, a blind mode, and a receipt link to challenge a friend.",
+    "keywords": [
+      "stop the timer at 10 seconds game",
+      "stop the timer at exactly 10 seconds",
+      "10 second stopwatch game",
+      "10 second challenge",
+      "stopwatch game online",
+      "stop the clock at 10",
+      "stop the timer at 5 seconds",
+      "stop the stopwatch at 1 second"
+    ],
+    "title": "Stop the Timer at 10 Seconds Game",
+    "title_zh": "秒表挑战十秒：10秒挑战·掐秒表游戏",
+    "description_zh": "秒表挑战十秒的网页版：红色数码管从 0.00 往上跑，拍一下按钮，停在 10.00 整才算赢。还有 5 秒、1 秒、盲拍，停完出一张成绩小票，发链接给朋友比一比。",
+    "keywords_zh": [
+      "秒表挑战十秒",
+      "10秒挑战",
+      "掐秒表游戏",
+      "手机秒表挑战",
+      "秒表挑战",
+      "10秒挑战机",
+      "掐秒表1.00秒"
+    ]
+  },
+  {
     "slug": "acre-size",
     "name": "How Big Is an Acre",
     "type": "essay",

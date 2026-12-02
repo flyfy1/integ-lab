@@ -30,7 +30,7 @@
   var HOST = 'lab.integ.life'
   var GA_ID = 'G-S3SWEL5RC8' // integ.life all-sites rollup property
   // utm_source values passed on to GA as the session source; anything else is ignored
-  var UTM = ['hn', 'reddit', 'v2ex', 'jike', 'xhs', 'sspai', 'x', 'producthunt', 'indiehackers', 'newsletter', 'lobsters']
+  var UTM = ['hn', 'reddit', 'v2ex', 'jike', 'xhs', 'sspai', 'x', 'producthunt', 'indiehackers', 'newsletter', 'lobsters', 'pinterest']
   var ENUM = /^[a-z0-9_-]{1,40}$/
   var SHARE_SRC = { n: 'native', c: 'copy' }
 

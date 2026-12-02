@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN" class="nojs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#120d14" />
+    <script>document.documentElement.className = ''</script>
+    <!-- The build writes this head from pages.json (title_zh, description_zh, keywords_zh). -->
+    <!--lab:head-->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://lab.integ.life/stop-at-ten/zh/#faq",
+  "inLanguage": "zh-CN",
+  "mainEntity": [
+    { "@type": "Question", "name": "规则是什么？", "acceptedAnswer": { "@type": "Answer", "text": "拍一下红按钮开始计时，再拍一下停。停在 10.00 整就算赢，差 0.05 秒以内算很接近。奖品是吹牛的资格。" } },
+    { "@type": "Question", "name": "为什么总是 10.01？", "acceptedAnswer": { "@type": "Answer", "text": "机器没作弊。显示的数字只往下取到百分之一秒，不四舍五入，所以 10.01 的意思是你在开始后 10.01 到 10.02 秒之间按下的。下次稍微早一点。" } },
+    { "@type": "Question", "name": "盲拍是什么？", "acceptedAnswer": { "@type": "Answer", "text": "打开盲拍后，数字在 3.00 秒时熄灭，剩下的靠你心里数。停表的时候才亮出结果。" } },
+    { "@type": "Question", "name": "计时准吗？", "acceptedAnswer": { "@type": "Answer", "text": "用的是浏览器的高精度时钟，停表按你手指按下的那一刻算（取按下这个动作本身的时间戳），不是等屏幕下一次刷新，所以手机卡一下也不会让你变晚。" } },
+    { "@type": "Question", "name": "能换成 5 秒或 1 秒吗？", "acceptedAnswer": { "@type": "Answer", "text": "能。按钮下面的开关可以把目标换成 10.00、5.00 或 1.00。" } }
+  ]
+}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>秒表挑战十秒：10秒挑战机</h1>
+        <p class="lede">拍按钮，停在 10.00 整。</p>
+      </header>
+
+      <div class="play">
+        <div>
+          <div id="clip" class="clip" hidden aria-live="polite"></div>
+          <div class="machine" id="machine">
+            <div class="beacon" aria-hidden="true"></div>
+            <div class="sticker-wrap" id="sticker-wrap">
+              <div class="under" id="under" aria-hidden="true"></div>
+              <div class="sticker"><b id="sticker-big">停在 10.00 · 赢大奖*</b><small>*奖品：吹牛的资格。</small></div>
+            </div>
+            <div class="panel">
+              <div class="screen-wrap">
+                <span class="cur" id="cur" hidden></span>
+                <div class="screen" id="screen" role="img" aria-label="0.00"><span class="fallback">0.00</span></div>
+                <span class="unit" id="unit">秒</span>
+              </div>
+              <div class="lines">
+                <p id="line" aria-live="polite">拍一下开始。</p>
+                <p id="sub"></p>
+              </div>
+              <div class="btn-wrap">
+                <button type="button" class="big needs-js" id="big" aria-describedby="line"><span class="cap" id="cap">拍</span></button>
+              </div>
+              <div class="switches needs-js">
+                <div class="seg" role="radiogroup" aria-label="目标" id="targets">
+                  <button type="button" class="sw" role="radio" aria-checked="true" data-t="1000">10.00</button>
+                  <button type="button" class="sw" role="radio" aria-checked="false" data-t="500">5.00</button>
+                  <button type="button" class="sw" role="radio" aria-checked="false" data-t="100">1.00</button>
+                </div>
+                <div class="row2" id="toggles">
+                  <button type="button" class="sw" id="blind" aria-pressed="false">盲拍</button>
+                  <button type="button" class="sw" id="pump" aria-pressed="false" hidden>加油枪</button>
+                  <button type="button" class="sw" id="sound" aria-pressed="true">声音</button>
+                </div>
+                <p class="note" id="note"></p>
+              </div>
+              <p class="best needs-js" id="best"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="out needs-js">
+          <div class="slot" aria-hidden="true"></div>
+          <div class="ticket-clip">
+            <div class="ticket" id="ticket" hidden>
+              <div class="t-head">停在 10.00 · 成绩小票</div>
+              <dl>
+                <div><dt>目标</dt><dd id="k-target"></dd></div>
+              </dl>
+              <div class="t-label" id="k-label">你停在</div>
+              <div class="t-big" id="k-big"></div>
+              <dl>
+                <div><dt>差了</dt><dd id="k-off"></dd></div>
+                <div><dt>早还是晚</dt><dd id="k-side"></dd></div>
+                <div><dt>尝试</dt><dd id="k-n"></dd></div>
+                <div><dt>盲拍</dt><dd id="k-blind"></dd></div>
+              </dl>
+              <div class="t-line" id="k-line"></div>
+              <div class="t-foot">lab.integ.life/stop-at-ten</div>
+            </div>
+          </div>
+          <div id="after" hidden>
+            <div class="share-row"><button type="button" class="btn" id="share">发给朋友比一比</button></div>
+            <p id="share-status" aria-live="polite"></p>
+          </div>
+          <div data-lab-react></div>
+        </div>
+      </div>
+
+      <section class="info">
+        <h2>掐秒表游戏：10 秒挑战，做成一台街机</h2>
+        <p>这是“秒表挑战十秒”的网页版：红色数码管从 0.00 往上跑，拍一下大红按钮，停在 10.00 才算赢。就是商场和夜市里那台 10 秒挑战机，也是每个人都拿手机秒表掐过的那个游戏。奖品是吹牛的资格。</p>
+        <h2>怎么玩</h2>
+        <ol>
+          <li>拍一下红按钮（电脑上按空格也行），开始计时。</li>
+          <li>觉得到 10.00 了，再拍一下。数字停在你手指按下的那一刻。</li>
+          <li>再拍一下就重新来。把小票链接发给朋友，看谁更接近。</li>
+        </ol>
+
+        <h2>常见问题</h2>
+        <h3>规则是什么？</h3>
+        <p>拍一下红按钮开始计时，再拍一下停。停在 10.00 整就算赢，差 0.05 秒以内算很接近。奖品是吹牛的资格。</p>
+        <h3>为什么总是 10.01？</h3>
+        <p>机器没作弊。显示的数字只往下取到百分之一秒，不四舍五入，所以 10.01 的意思是你在开始后 10.01 到 10.02 秒之间按下的。下次稍微早一点。</p>
+        <h3>盲拍是什么？</h3>
+        <p>打开盲拍后，数字在 3.00 秒时熄灭，剩下的靠你心里数。停表的时候才亮出结果。</p>
+        <h3>计时准吗？</h3>
+        <p>用的是浏览器的高精度时钟，停表按你手指按下的那一刻算（取按下这个动作本身的时间戳），不是等屏幕下一次刷新，所以手机卡一下也不会让你变晚。</p>
+        <h3>能换成 5 秒或 1 秒吗？</h3>
+        <p>能。按钮下面的开关可以把目标换成 10.00、5.00 或 1.00。</p>
+
+        <h2>接下来</h2>
+        <ul class="parent">
+          <li><a href="/million-tokens/zh/" data-portal="million-tokens" data-pos="1"><b>100万token是多少字？</b><span>选一个 token 数，看它是多少字、多少页、几本书。</span></a></li>
+          <li><a href="https://charge.integ.life/" data-portal="toy_charge" data-pos="2"><b>蓄力爆炸 Charge Burst</b><span>另一个单按钮玩具：按住惹毛一条河豚，直到它把刺炸出来。</span></a></li>
+        </ul>
+      </section>
+
+      <footer><a href="/stop-at-ten/" hreflang="en" lang="en">English</a> · <a href="/" data-portal="home" data-pos="0">Integ Lab</a></footer>
+    </main>
+    <script src="../logic.js" defer></script>
+    <script src="/kit.js" defer></script>
+    <script src="../page.js" defer></script>
+  </body>
+</html>
