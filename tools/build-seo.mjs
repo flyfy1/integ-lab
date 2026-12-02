@@ -258,11 +258,11 @@ ${ELSEWHERE.map((x) => `- [${x.name}](${x.url}): ${x.line}`).join('\n')}
 
 // "More from Integ Life": a small row of links to sister sites, added to the footer of every page (hub, pages,
 // language versions; not 404). Clicks send portal_go like the other cross-links (kit.js).
-const SISTER_CSS = `<style>.lab-sister{margin:.75rem 0 0;font-size:.85rem;opacity:.8}.lab-sister a{display:inline-flex;align-items:center;min-height:44px;padding:0 .4rem;color:inherit}</style>`
+const SISTER_CSS = `<style>.lab-sister{display:flex;flex-wrap:wrap;align-items:center;margin:.75rem 0 0;font-size:.85rem;opacity:.8}.lab-sister span{flex-basis:100%}.lab-sister a{display:inline-flex;align-items:center;min-height:44px;padding:0 .75rem 0 0;color:inherit}</style>`
 function sister(html) {
   const zh = /<html[^>]*\slang="zh/i.test(html)
-  const links = SISTERS.map((s) => `<a href="${zh && s.zh ? s.zh : s.url}" data-portal="${s.portal}" data-pos="0">${zh ? s.name_zh : s.name}</a>`).join(' · ')
-  const row = `<nav class="lab-sister" aria-label="${zh ? 'Integ Life 的其他网站' : 'More from Integ Life'}">${zh ? 'Integ Life 的其他网站：' : 'More from Integ Life:'} ${links}</nav>`
+  const links = SISTERS.map((s) => `<a href="${zh && s.zh ? s.zh : s.url}" data-portal="${s.portal}" data-pos="0">${zh ? s.name_zh : s.name}</a>`).join(' ')
+  const row = `<nav class="lab-sister" aria-label="${zh ? 'Integ Life 的其他网站' : 'More from Integ Life'}"><span>${zh ? 'Integ Life 的其他网站' : 'More from Integ Life'}</span>${links}</nav>`
   const at = html.lastIndexOf('</footer>') >= 0 ? html.lastIndexOf('</footer>') : html.lastIndexOf('</main>')
   if (at < 0 || html.includes('class="lab-sister"')) return html
   return (html.slice(0, at) + row + '\n      ' + html.slice(at)).replace('</head>', () => `  ${SISTER_CSS}\n  </head>`)
