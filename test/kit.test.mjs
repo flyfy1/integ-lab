@@ -143,9 +143,13 @@ test('hub page uses "/" and "Lab · Home"', () => {
   assert.equal(pv.page_title, 'Lab · Home')
 })
 
-test('referrer keeps origin and path only', () => {
+test('referrer keeps the external origin only; same host is empty', () => {
   const { w } = load({ referrer: 'https://news.ycombinator.com/item?id=123' })
-  assert.equal(events(w, 'page_view')[0][2].page_referrer, 'https://news.ycombinator.com/item')
+  assert.equal(events(w, 'page_view')[0][2].page_referrer, 'https://news.ycombinator.com/')
+  const google = load({ referrer: 'https://www.google.com/search?q=x' })
+  assert.equal(events(google.w, 'page_view')[0][2].page_referrer, 'https://www.google.com/')
+  const same = load({ referrer: 'https://lab.integ.life/other/' })
+  assert.equal(events(same.w, 'page_view')[0][2].page_referrer, '')
 })
 
 test('nothing is sent off the production host or inside a frame', () => {
@@ -292,23 +296,20 @@ test('share: hash rides after the query and never reaches the dataLayer', async 
   assert.equal(load({ search: '?r=n2' }).lab.link({ query: 'k=1' }), 'https://lab.integ.life/demo/?k=1&r=c3')
 })
 
-test('utm_source passes through only when whitelisted', () => {
-  const hn = load({ search: '?utm_source=hn' })
-  assert.equal(events(hn.w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/?utm_source=hn&utm_medium=community')
-  const other = load({ search: '?utm_source=my-secret-newsletter-x' })
+test('utm tags pass through in a fixed order; other query parameters are dropped', () => {
+  const hit = load({ search: '?foo=bar&utm_medium=test&utm_source=sitecheck' })
+  assert.equal(events(hit.w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/?utm_source=sitecheck&utm_medium=test')
+  const all = load({ search: '?utm_content=c&utm_term=t&utm_campaign=k&utm_medium=m&utm_source=s' })
+  assert.equal(events(all.w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/?utm_source=s&utm_medium=m&utm_campaign=k&utm_term=t&utm_content=c')
+  const other = load({ search: '?foo=bar' })
   assert.equal(events(other.w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/')
-})
-
-test('utm_source=pinterest is accepted (any case)', () => {
-  const pin = load({ search: '?utm_source=Pinterest' })
-  assert.equal(events(pin.w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/?utm_source=pinterest&utm_medium=community')
 })
 
 test('?from=<site> from an older site: portal_arrive once, from taken out of the address bar', () => {
   const { w } = load({ search: '?from=knock&utm_source=hn' })
   assert.deepEqual(events(w, 'portal_arrive').map((e) => e[2]), [{ from: 'knock', to: 'demo', send_to: GA }])
   assert.deepEqual(w._replaced, ['/demo/?utm_source=hn'])
-  assert.equal(events(w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/?utm_source=hn&utm_medium=community')
+  assert.equal(events(w, 'page_view')[0][2].page_location, 'https://lab.integ.life/demo/?utm_source=hn')
   const bad = load({ search: '?from=Some%20Text%20%3Cx%3E' })
   assert.equal(events(bad.w, 'portal_arrive').length, 0)
   assert.deepEqual(bad.w._replaced, ['/demo/'])

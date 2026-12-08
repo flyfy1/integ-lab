@@ -3,7 +3,7 @@
  * What it does
  *   - Google Analytics, rollup property only (G-S3SWEL5RC8). Production host only (lab.integ.life, not in a
  *     frame), consent queued first, no Google signals, no automatic page_view: exactly one explicit page_view
- *     with a fixed title "Lab · <name>" and a fixed path "/<slug>/" (no query string).
+ *     with a fixed title "Lab · <name>" and a fixed path "/<slug>/" (of the query string only the utm tags) and the external referrer's origin.
  *   - The factory's standard events: page_view, play_start, deep, done, share_done, shared_landing, comeback,
  *     react_up / react_down, portal_go.
  *   - The 好玩 / 没意思 reaction buttons (GA events only, no backend). They appear after the first play().
@@ -29,8 +29,8 @@
   'use strict'
   var HOST = 'lab.integ.life'
   var GA_ID = 'G-S3SWEL5RC8' // integ.life all-sites rollup property
-  // utm_source values passed on to GA as the session source; anything else is ignored
-  var UTM = ['hn', 'reddit', 'v2ex', 'jike', 'xhs', 'sspai', 'x', 'producthunt', 'indiehackers', 'newsletter', 'lobsters', 'pinterest']
+  // utm tags passed on to GA in page_location (in this order); every other query parameter is dropped
+  var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']
   var ENUM = /^[a-z0-9_-]{1,40}$/
   var SHARE_SRC = { n: 'native', c: 'copy' }
 
@@ -74,7 +74,7 @@
   var path = meta('lab:path') || (slug === 'home' ? '/' : '/' + slug + '/')
   var P = 'lab:' + slug + ':'
 
-  // ---- query: internal switch, share landing, utm source; take ours out of the address bar ----
+  // ---- query: internal switch, share landing, utm tags; take ours out of the address bar ----
   var landing = null
   var utm = ''
   var arrived = ''
@@ -98,8 +98,9 @@
       q.delete('from')
       strip = true
     }
-    var u = (q.get('utm_source') || '').toLowerCase()
-    if (UTM.indexOf(u) >= 0) utm = u
+    var kept = new w.URLSearchParams()
+    for (var i = 0; i < UTM_KEYS.length; i++) if (q.get(UTM_KEYS[i])) kept.set(UTM_KEYS[i], q.get(UTM_KEYS[i]))
+    utm = kept.toString()
     if (strip && w.history && w.history.replaceState) {
       var s = q.toString()
       w.history.replaceState(null, '', loc.pathname + (s ? '?' + s : '') + (loc.hash || ''))
@@ -124,16 +125,16 @@
     gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false })
     var ref = ''
     try {
-      // keep where the visit came from (source attribution), never the referrer's query string
+      // the external site the visit came from (source attribution): origin only; same host is ''
       if (d.referrer) {
         var r = new w.URL(d.referrer)
-        ref = r.origin + r.pathname
+        if (r.hostname !== loc.hostname) ref = r.origin + '/'
       }
     } catch (e) {
       ref = ''
     }
     var page = {
-      page_location: 'https://' + HOST + path + (utm ? '?utm_source=' + utm + '&utm_medium=community' : ''),
+      page_location: 'https://' + HOST + path + (utm ? '?' + utm : ''),
       page_referrer: ref,
       page_title: 'Lab · ' + name,
     }
