@@ -8,7 +8,7 @@ export const HUB = {
   name: 'Home',
   title: 'Integ Lab: small web toys, puzzles, visual essays and tools',
   description:
-    'Integ Lab is where Integ Life tries out small web pages: toys, puzzles, visual essays and little tools. Each one opens straight into play in the browser, with no sign-up and no download.',
+    'Integ Lab is where Integ Life tries out small web pages: toys, puzzles, visual essays and little tools. Each one opens in the browser, with no sign-up and no download.',
   keywords: ['web toys', 'browser games', 'interactive essays', 'online tools', 'Integ Life'],
 }
 
