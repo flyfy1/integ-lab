@@ -2,6 +2,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { ROOT, hashFile } from '../tools/lib.mjs'
 
 const require = createRequire(import.meta.url)
 const factory = require('../kit.js')
@@ -59,7 +62,25 @@ class El {
   }
 }
 
-function fakeWin({ host = 'lab.integ.life', path = '/demo/', search = '', slug = 'demo', name = 'Demo', ls = new Store(), ss = new Store(), framed = false, lang = 'en', htmlLang = '', nav = {}, referrer = '' } = {}) {
+/** document.cookie for one browser: name=value pairs; Max-Age=0 deletes; the attributes written are kept for checks. */
+class Jar {
+  constructor(init = '') {
+    this.m = new Map(init ? init.split('; ').map((p) => p.split('=')) : [])
+    this.writes = []
+  }
+  get cookie() {
+    return [...this.m].map(([k, v]) => `${k}=${v}`).join('; ')
+  }
+  set cookie(s) {
+    this.writes.push(s)
+    const [pair, ...attrs] = s.split('; ')
+    const [k, v] = pair.split('=')
+    if (attrs.includes('Max-Age=0')) this.m.delete(k)
+    else this.m.set(k, v)
+  }
+}
+
+function fakeWin({ host = 'lab.integ.life', path = '/demo/', search = '', slug = 'demo', name = 'Demo', ls = new Store(), ss = new Store(), framed = false, lang = 'en', htmlLang = '', nav = {}, referrer = '', jar = null } = {}) {
   const metas = { 'lab:slug': slug, 'lab:name': name, 'lab:path': path }
   const head = new El('head')
   const body = new El('body')
@@ -83,6 +104,7 @@ function fakeWin({ host = 'lab.integ.life', path = '/demo/', search = '', slug =
       ;(docListeners[t] ||= []).push(f)
     },
   }
+  if (jar) Object.defineProperty(document, 'cookie', { get: () => jar.cookie, set: (s) => (jar.cookie = s) })
   const w = {
     document,
     location: { hostname: host, pathname: path, search, hash: '' },
@@ -323,6 +345,71 @@ test('cross-link clicks send portal_go', () => {
   const b = a.appendChild(new El('b'))
   for (const f of w._docListeners.click) f({ target: b })
   assert.deepEqual(events(w, 'portal_go')[0][2], { from: 'demo', to: 'toy_smash', pos: 2, send_to: GA })
+})
+
+const COOKIE_ON = 'integ_internal=1; Domain=.integ.life; Path=/; Max-Age=63072000; SameSite=Lax; Secure'
+const COOKIE_OFF = 'integ_internal=; Domain=.integ.life; Path=/; Max-Age=0; SameSite=Lax; Secure'
+
+test('?internal=1 also writes the family cookie (same string as the shared loader); ?internal=0 clears mark and cookie', () => {
+  const ls = new Store()
+  const jar = new Jar()
+  const a = load({ search: '?internal=1', ls, jar })
+  assert.deepEqual(jar.writes, [COOKIE_ON])
+  assert.equal(jar.cookie, 'integ_internal=1')
+  assert.equal(ls.getItem('lab:internal'), '1')
+  assert.equal(a.w.dataLayer, undefined)
+  const c = load({ search: '?internal=0', ls, jar })
+  assert.equal(jar.writes.at(-1), COOKIE_OFF)
+  assert.equal(jar.cookie, '')
+  assert.equal(ls.getItem('lab:internal'), null)
+  assert.equal(c.lab.internal, false)
+  assert.equal(events(c.w, 'page_view').length, 1)
+})
+
+test('the cookie alone (set on another integ.life site) makes lab internal', () => {
+  const ls = new Store()
+  const jar = new Jar('integ_internal=1')
+  const { w, lab } = load({ ls, jar })
+  assert.equal(lab.internal, true)
+  assert.equal(w.dataLayer, undefined)
+  assert.equal(w.document.head.children.filter((e) => e.tagName === 'SCRIPT').length, 0)
+  assert.equal(ls.getItem('lab:internal'), null, 'the cookie is not copied back into the local mark')
+  assert.deepEqual(jar.writes, [])
+})
+
+test('a device with only the legacy mark gets the cookie on its next visit (and stays silent)', () => {
+  const ls = new Store({ 'lab:internal': '1' })
+  const jar = new Jar('other=x')
+  const { w, lab } = load({ ls, jar })
+  assert.deepEqual(jar.writes, [COOKIE_ON])
+  assert.match(jar.cookie, /integ_internal=1/)
+  assert.equal(lab.internal, true)
+  assert.equal(w.dataLayer, undefined)
+  // already upgraded: nothing written again
+  load({ ls, jar })
+  assert.equal(jar.writes.length, 1)
+})
+
+test('production visit loads the shared family loader after gtag.js and starts it with the page_view fields', () => {
+  const { w } = load({ search: '?utm_source=a&w=PRIVATE', referrer: 'https://www.google.com/search?q=x', jar: new Jar() })
+  const scripts = w.document.head.children.filter((e) => e.tagName === 'SCRIPT')
+  assert.deepEqual(scripts.map((s) => s.src), [`https://www.googletagmanager.com/gtag/js?id=${GA}`, `/integ-gtm.js?v=${hashFile(join(ROOT, 'integ-gtm.js'))}`])
+  let started = null
+  w.integGtm = { start: (s) => (started = s) }
+  scripts[1].onload()
+  const pv = events(w, 'page_view')[0][2]
+  assert.deepEqual(started, { ga_id: '', kind: 'toy', page_location: pv.page_location, page_referrer: pv.page_referrer, page_title: pv.page_title })
+  assert.equal(started.page_location, 'https://lab.integ.life/demo/?utm_source=a')
+  const hub = load({ path: '/', slug: 'home', name: 'Home' })
+  hub.w.integGtm = { start: (s) => (started = s) }
+  hub.w.document.head.children.filter((e) => e.tagName === 'SCRIPT')[1].onload()
+  assert.equal(started.kind, 'portal')
+})
+
+test('the shared loader file is the canonical copy: integ-gtm.js exposes the same internal switch', () => {
+  const src = readFileSync(join(ROOT, 'integ-gtm.js'), 'utf8')
+  assert.ok(src.includes('integ_internal=${value}; Domain=.integ.life; Path=/; Max-Age=${age}; SameSite=Lax; Secure'))
+  assert.ok(src.includes('/(?:^|;\\s*)integ_internal=1(?:;|$)/'))
 })
 
 test('per-page store is prefixed with the slug', () => {

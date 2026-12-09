@@ -13,7 +13,11 @@
  *   - Arrivals from the older sites' lab links (?from=<site>, e.g. ?from=knock): portal_arrive {from, to}, once per
  *     session; `from` is taken out of the address bar (the referrer origin is kept as usual).
  *   - Internal visits: open any page once with ?internal=1 and this device stops sending, for the whole
- *     domain (?internal=0 undoes it).
+ *     domain (?internal=0 undoes it). Kept both as the local mark "lab:internal" and as the family cookie
+ *     integ_internal=1 on .integ.life (every integ.life site honours it); either one counts, and a device that
+ *     has only the old mark is given the cookie.
+ *   - The family GTM container (/integ-gtm.js, shared loader): universal events (first interaction, engaged,
+ *     scroll, outbound clicks, errors, web vitals), rollup only; it never sends page_view.
  *   - Per-page local storage under "lab:<slug>:"; only the internal flag ("lab:internal") is shared.
  *
  * Event params are numbers or short lowercase enums only. Anything else is dropped here, so user text can
@@ -29,6 +33,8 @@
   'use strict'
   var HOST = 'lab.integ.life'
   var GA_ID = 'G-S3SWEL5RC8' // integ.life all-sites rollup property
+  // the shared family loader; ?v= is its content hash (test/kit.test.mjs keeps it in step with the file)
+  var GTM_SRC = '/integ-gtm.js?v=6192be9d3a'
   // utm tags passed on to GA in page_location (in this order); every other query parameter is dropped
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']
   var ENUM = /^[a-z0-9_-]{1,40}$/
@@ -58,6 +64,24 @@
       /* storage blocked (private mode): carry on without it */
     }
   }
+  // The family-wide internal switch: same cookie string and test as internalVisit() in /integ-gtm.js (the shared
+  // loader, which arrives after this file and after ?internal has been taken out of the address bar).
+  var INTERNAL_COOKIE = /(?:^|;\s*)integ_internal=1(?:;|$)/
+  function internalCookie(on) {
+    try {
+      d.cookie = 'integ_internal=' + (on ? '1' : '') + '; Domain=.integ.life; Path=/; Max-Age=' + (on ? 63072000 : 0) + '; SameSite=Lax; Secure'
+    } catch (e) {
+      /* cookies blocked */
+    }
+  }
+  function hasInternalCookie() {
+    try {
+      return INTERNAL_COOKIE.test(d.cookie || '')
+    } catch (e) {
+      return false
+    }
+  }
+
   var LS = null
   var SS = null
   try {
@@ -82,7 +106,9 @@
     var q = new w.URLSearchParams(loc.search)
     var strip = false
     if (q.has('internal')) {
-      trySet(LS, 'lab:internal', q.get('internal') === '0' ? null : '1')
+      var off = q.get('internal') === '0'
+      trySet(LS, 'lab:internal', off ? null : '1')
+      internalCookie(!off)
       q.delete('internal')
       strip = true
     }
@@ -109,7 +135,11 @@
     /* no URL API: a plain visit */
   }
 
-  var internal = tryGet(LS, 'lab:internal') === '1'
+  // internal: the legacy per-device mark or the family cookie; a device that only has the old mark gets the cookie
+  // (the owner's devices carry the mark from before the cookie existed, so their next lab visit upgrades them)
+  var legacyMark = tryGet(LS, 'lab:internal') === '1'
+  if (legacyMark && !hasInternalCookie()) internalCookie(true)
+  var internal = legacyMark || hasInternalCookie()
   var prod = loc.hostname === HOST && w.top === w.self && !internal
 
   // ---- GA ----
@@ -144,6 +174,15 @@
     tag.async = true
     tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID
     d.head.appendChild(tag)
+    // The family GTM container and the universal events (/integ-gtm.js, shared file). It never sends page_view; it
+    // gets the same page fields as the page_view above. ga_id '' = lab has no own ID, events go to the rollup once.
+    var family = d.createElement('script')
+    family.async = true
+    family.src = GTM_SRC
+    family.onload = function () {
+      if (w.integGtm) w.integGtm.start(assign({ ga_id: '', kind: slug === 'home' ? 'portal' : 'toy' }, page))
+    }
+    d.head.appendChild(family)
   }
 
   function assign(a, b) {

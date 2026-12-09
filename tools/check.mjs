@@ -70,7 +70,7 @@ for (const f of scanned) {
 if (process.argv.includes('--dist')) {
   const D = join(ROOT, 'dist')
   // kit.js stays at its plain path too, for pages cached before versioned references
-  for (const f of ['index.html', 'kit.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'CNAME', '404.html', '.nojekyll', 'build.txt', `${KEY}.txt`])
+  for (const f of ['index.html', 'kit.js', 'integ-gtm.js', 'sitemap.xml', 'robots.txt', 'llms.txt', 'CNAME', '404.html', '.nojekyll', 'build.txt', `${KEY}.txt`])
     if (!existsSync(join(D, f))) errs.push(`dist: ${f} missing`)
   if (KEY && existsSync(join(D, `${KEY}.txt`)) && readFileSync(join(D, `${KEY}.txt`), 'utf8').trim() !== KEY) errs.push('dist: IndexNow key file does not hold the key')
   for (const f of walk(D).filter((f) => f.endsWith('.html'))) {

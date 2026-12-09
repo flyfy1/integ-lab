@@ -182,7 +182,7 @@ for (const p of published) {
 }
 
 // shared files
-for (const f of ['kit.js', 'favicon.svg', 'og.png', 'CNAME']) if (existsSync(join(ROOT, f))) copyFileSync(join(ROOT, f), join(OUT, f))
+for (const f of ['kit.js', 'integ-gtm.js', 'favicon.svg', 'og.png', 'CNAME']) if (existsSync(join(ROOT, f))) copyFileSync(join(ROOT, f), join(OUT, f))
 writeFileSync(join(OUT, '.nojekyll'), '')
 writeFileSync(join(OUT, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY)
 // which commit is live (tools/indexnow.mjs waits for it before pinging)
