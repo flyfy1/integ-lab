@@ -8,7 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { ROOT, loadPages, esc, versionAssets } from './lib.mjs'
-import { ORIGIN, SITE_NAME, HUB, LISTED, PUBLISHED, ELSEWHERE, SISTERS, LANGS, OG_LOCALE } from './site.mjs'
+import { ORIGIN, SITE_NAME, HUB, LISTED, PUBLISHED, ELSEWHERE, SISTERS, LANGS, OG_LOCALE, UI_DIR } from './site.mjs'
 
 const OUT = process.env.OUT ? resolve(process.env.OUT) : join(ROOT, 'dist')
 const TODAY = new Date().toISOString().slice(0, 10)
@@ -182,7 +182,8 @@ for (const p of published) {
 }
 
 // shared files
-for (const f of ['kit.js', 'integ-gtm.js', 'favicon.svg', 'og.png', 'CNAME']) if (existsSync(join(ROOT, f))) copyFileSync(join(ROOT, f), join(OUT, f))
+for (const f of ['kit.js', 'integ-gtm.js', 'family-bar.js', 'favicon.svg', 'og.png', 'CNAME']) if (existsSync(join(ROOT, f))) copyFileSync(join(ROOT, f), join(OUT, f))
+copyDir(join(ROOT, 'vendor', UI_DIR), join(OUT, 'vendor', UI_DIR))
 writeFileSync(join(OUT, '.nojekyll'), '')
 writeFileSync(join(OUT, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY)
 // which commit is live (tools/indexnow.mjs waits for it before pinging)
@@ -268,12 +269,30 @@ function sister(html) {
   return (html.slice(0, at) + row + '\n      ' + html.slice(at)).replace('</head>', () => `  ${SISTER_CSS}\n  </head>`)
 }
 
+// The Integ Life family bar (@integ-life/ui, vendored in vendor/<UI_DIR>/) at the top of every page (hub, pages,
+// language versions; not 404): the bar's stylesheet goes right after <meta charset> (so the page's own :root rules,
+// color-scheme included, come later and win), the element is the first thing in <body>, and /family-bar.js (module)
+// renders it and fills in the language versions. Until it renders, the element holds the bar's height (no jump).
+function familyBar(html) {
+  if (html.includes('<integ-family-bar')) return html
+  const lang = (html.match(/<html[^>]*\slang="([^"]+)"/i) || [])[1] || 'en'
+  const css = `<link rel="stylesheet" href="/vendor/${UI_DIR}/styles.css" />\n    <style>integ-family-bar:empty{display:block;height:var(--integ-familybar-height)}</style>`
+  const el = `<integ-family-bar product="lab" locale="${esc(lang)}" home-href="/" appearance="none"></integ-family-bar>`
+  const js = `<script type="module" src="/family-bar.js"></script>`
+  const charset = html.match(/<meta charset[^>]*>/i)
+  if (!charset || !/<body[^>]*>/i.test(html)) throw new Error('family bar: page has no <meta charset> or <body>')
+  return html
+    .replace(charset[0], () => `${charset[0]}\n    ${css}`)
+    .replace(/<body[^>]*>/i, (b) => `${b}\n    ${el}`)
+    .replace('</body>', () => `  ${js}\n  </body>`)
+}
+
 // cache-busting: every local script and stylesheet in the built HTML gets ?v=<content hash>
 const htmls = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? htmls(join(d, f)) : f.endsWith('.html') ? [join(d, f)] : []))
 for (const f of htmls(OUT)) {
   let html = readFileSync(f, 'utf8')
   if (f !== join(OUT, '404.html')) {
-    const s = sister(html)
+    const s = familyBar(sister(html))
     if (s !== html) writeFileSync(f, (html = s))
   }
   const v = versionAssets(html, f, OUT)

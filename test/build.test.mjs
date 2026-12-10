@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ROOT, assetRefs, hashFile, readPages } from '../tools/lib.mjs'
 import { changedUrls, KEY } from '../tools/indexnow.mjs'
+import { UI_DIR, UI_VERSION } from '../tools/site.mjs'
 
 const build = (out) => execFileSync(process.execPath, [join(ROOT, 'tools/build-seo.mjs')], { env: { ...process.env, OUT: out }, stdio: 'pipe' })
 const tmps = []
@@ -77,4 +78,20 @@ test('every page has a large share image and the "More from Integ Life" footer r
   assert.ok(read('million-tokens/zh/index.html').includes('content="https://lab.integ.life/million-tokens/zh/og.png"'))
   assert.ok(read('index.html').includes('content="https://lab.integ.life/og.png"'))
   assert.ok(!read('404.html').includes('lab-sister'))
+})
+
+test('every page has the family bar (@integ-life/ui, vendored): element first in <body>, stylesheet, module', () => {
+  const pages = ['index.html', ...readPages().flatMap((p) => [`${p.slug}/index.html`, ...(existsSync(join(OUT, p.slug, 'zh/index.html')) ? [`${p.slug}/zh/index.html`] : [])])]
+  for (const f of pages) {
+    const h = read(f)
+    assert.equal(h.split('<integ-family-bar').length, 2, `${f}: one bar`)
+    assert.match(h, /<body[^>]*>\s*<integ-family-bar product="lab" locale="[^"]+" home-href="\/" appearance="none"><\/integ-family-bar>/, `${f}: bar first in body`)
+    assert.ok(h.includes(`/vendor/${UI_DIR}/styles.css?v=`), `${f}: stylesheet`)
+    assert.ok(h.includes('<script type="module" src="/family-bar.js?v='), `${f}: module`)
+  }
+  assert.ok(read('million-tokens/zh/index.html').includes('<integ-family-bar product="lab" locale="zh-CN"'))
+  assert.ok(!read('404.html').includes('integ-family-bar'))
+  assert.equal(JSON.parse(read(`vendor/${UI_DIR}/package.json`)).version, UI_VERSION)
+  assert.ok(read('family-bar.js').includes(`./vendor/${UI_DIR}/static.js`), 'family-bar.js imports the vendored version')
+  for (const f of ['static.js', 'labels.js', 'logos.js', 'icons.js', 'styles.css']) assert.ok(existsSync(join(OUT, 'vendor', UI_DIR, f)), f)
 })

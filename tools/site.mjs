@@ -30,6 +30,10 @@ export const OG_LOCALE = { zh: 'zh_CN' }
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 export const RESERVED = ['home', 'kit', 'tools', 'test', 'dist', 'node_modules', '_template', 'unknown']
 
+// @integ-life/ui, vendored as-is from its release tarball (vendor/<UI_DIR>/): the family bar on every page.
+export const UI_VERSION = '0.8.1'
+export const UI_DIR = `integ-ui-${UI_VERSION}`
+
 // The "More from Integ Life" footer row on every page (`portal` is the portal_go enum; `zh`: the link on zh pages).
 export const SISTERS = [
   { portal: 'games', name: 'Games', name_zh: '小游戏', url: 'https://games.integ.life/' },
