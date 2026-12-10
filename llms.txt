@@ -1,0 +1,36 @@
+# Integ Lab
+
+> Integ Lab is where Integ Life tries out small web pages: toys, puzzles, visual essays and little tools. Each one opens in the browser, with no sign-up and no download.
+
+Integ Lab (https://lab.integ.life/) is made by Integ Life (https://integ.life/). Every page is a free, static web page: no sign-up, no download, no ads. Pages work with a mouse or a touchscreen on phones, tablets and computers.
+
+## Pages
+
+- [Million Tokens](https://lab.integ.life/million-tokens/): 1 million tokens is about 750,000 English words (600,000–800,000), about 1,500 pages or one King James Bible; in Chinese roughly 1,000,000 characters. Pick any token count and see it as words, pages, books, lines of code and MB.
+  - zh-CN: [100万token是多少字？一百万 token 有多大](https://lab.integ.life/million-tokens/zh/)
+- [Scratch Reveal](https://lab.integ.life/scratch-reveal/): A free digital scratch-off gender reveal card: pick girl, boy or twins (or write your own news), send the link, and they scratch the gold off with a coin to find out. No sign-up, nothing to print.
+  - zh-CN: [电子刮开卡：宝宝性别揭晓（免费）](https://lab.integ.life/scratch-reveal/zh/)
+- [Ear Age](https://lab.integ.life/ear-age/): How old are your ears? A free 40-second hearing age test in the browser: a high tone slides down from 20 kHz, tap when you hear it, and get your top note in kHz and a rough ear age. For fun, not a hearing test.
+  - zh-CN: [听力年龄测试：你的耳朵几岁？](https://lab.integ.life/ear-age/zh/)
+- [Stop at Ten](https://lab.integ.life/stop-at-ten/): The stop the timer at 10 seconds game: a red stopwatch display runs up from 0.00 and you hit the big button to stop it at exactly 10.00. Also 5.00 and 1.00, a blind mode, and a receipt link to challenge a friend.
+  - zh-CN: [秒表挑战十秒：10秒挑战·掐秒表游戏](https://lab.integ.life/stop-at-ten/zh/)
+- [How Big Is an Acre](https://lab.integ.life/acre-size/): How big is an acre, visually? 1 acre is 43,560 sq ft (4,046.86 m²), a square 208.7 ft on each side, about 0.76 of an American football field. Pick any area in acres, hectares, m², sq ft or 亩 and see it drawn to scale.
+  - zh-CN: [一亩地有多大？按真实比例画给你看](https://lab.integ.life/acre-size/zh/)
+
+## Elsewhere at Integ Life
+
+- [Charge Burst](https://charge.integ.life/): Hold to annoy a pufferfish until it blows its spines off.
+- [Void Harvest](https://void.integ.life/): Your cursor is a black hole: sweep in the socks, receipts and Monday.
+- [Glass Smash](https://smash.integ.life/): Smash a pane of glass with the word you hate on it.
+- [Chain Pop](https://pop.integ.life/): A sheet of bubble wrap. One bubble refuses to pop.
+- [Knock on Wood](https://knock.integ.life/): A wooden fish and a mallet: tok, +1 merit.
+- [Lap Cat](https://purr.integ.life/): Stroke a sleepy cat until it purrs. The belly is a trap.
+- [Scratch That](https://scratch.integ.life/): A paper scratch card and a coin. No money involved.
+- [Squishy Bun](https://squish.integ.life/): Press a squishy bun flat and watch it slowly rise back.
+- [Peel Off](https://peel.integ.life/): Peel the factory film off a brand-new screen.
+- [Give It a Twirl](https://twirl.integ.life/): Spin a skirt on a dress form and watch the hem fly out.
+- [Tablecloth Trick](https://yoink.integ.life/): Pull the cloth from under a laid family table.
+- [Smooth as Silk](https://silk.integ.life/): A sheer silk curtain at an open window. There is a cat behind it.
+- [Integ Games](https://games.integ.life/): Small browser games.
+- [Say the Elements](https://elements.integ.life/): Hear every element of the periodic table, US and UK.
+- [Knowledge Graph](https://knowledge.integ.life/): Hard ideas turned into pages you can play with.
