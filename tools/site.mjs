@@ -34,7 +34,7 @@ export const RESERVED = ['home', 'kit', 'tools', 'test', 'dist', 'node_modules',
 export const SISTERS = [
   { portal: 'games', name: 'Games', name_zh: '小游戏', url: 'https://games.integ.life/' },
   { portal: 'elements', name: 'Elements', name_zh: '元素周期表', url: 'https://elements.integ.life/', zh: 'https://elements.integ.life/zh/' },
-  { portal: 'visual', name: 'Visual', name_zh: '可视化', url: 'https://knowledge.integ.life/' },
+  { portal: 'visual', name: 'Knowledge Graph', name_zh: '知识图谱', url: 'https://knowledge.integ.life/' },
   { portal: 'tools', name: 'Tools', name_zh: '在线工具', url: 'https://tools.integ.life/', zh: 'https://tools.integ.life/zh/' },
 ]
 
@@ -54,5 +54,5 @@ export const ELSEWHERE = [
   { portal: 'toy_silk', name: 'Smooth as Silk', url: 'https://silk.integ.life/', line: 'A sheer silk curtain at an open window. There is a cat behind it.' },
   { portal: 'games', name: 'Integ Games', url: 'https://games.integ.life/', line: 'Small browser games.' },
   { portal: 'elements', name: 'Say the Elements', url: 'https://elements.integ.life/', line: 'Hear every element of the periodic table, US and UK.' },
-  { portal: 'visual', name: 'Visual', url: 'https://knowledge.integ.life/', line: 'Hard ideas turned into pages you can play with.' },
+  { portal: 'visual', name: 'Knowledge Graph', url: 'https://knowledge.integ.life/', line: 'Hard ideas turned into pages you can play with.' },
 ]
