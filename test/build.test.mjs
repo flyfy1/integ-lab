@@ -71,7 +71,7 @@ test('every page has a large share image and the "More from Integ Life" footer r
     const row = h.match(/<nav class="lab-sister"[\s\S]*?<\/nav>/)
     assert.ok(row, `${f}: sister row`)
     assert.equal(h.split('class="lab-sister"').length, 2, `${f}: one sister row`)
-    for (const host of ['games', 'elements', 'visual', 'tools']) assert.ok(row[0].includes(`https://${host}.integ.life/`), `${f}: ${host}`)
+    for (const host of ['games', 'elements', 'knowledge', 'tools']) assert.ok(row[0].includes(`https://${host}.integ.life/`), `${f}: ${host}`)
     assert.ok(!/\?from=/.test(row[0]), `${f}: no ?from= on sister links`)
   }
   assert.ok(read('million-tokens/zh/index.html').includes('content="https://lab.integ.life/million-tokens/zh/og.png"'))
