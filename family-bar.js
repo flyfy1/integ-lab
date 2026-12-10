@@ -1,11 +1,11 @@
-// The Integ Life family bar (@integ-life/ui 0.8.1, vendored in /vendor/integ-ui-0.8.1/) on every lab page:
+// The Integ Life family bar (@integ-life/ui 0.8.2, vendored in /vendor/integ-ui-0.8.2/) on every lab page:
 // [logo ▾ (switch to another Integ Life app) | Integ Lab (the hub)] … [language].
 // The build (tools/build-seo.mjs) puts <integ-family-bar product="lab" appearance="none"> first in <body>
 // and loads this module. Lab has no accounts (no Sign in) and no appearance setting (each page has its own look).
 // - Language: this page's language versions, from its <link rel="alternate" hreflang> tags; choosing one
 //   opens that version. Pages with one language (the hub) get no language control.
 // - Colours: dark pages (color-scheme: dark) get the bar's dark palette, light pages its light one.
-import './vendor/integ-ui-0.8.1/static.js'
+import './vendor/integ-ui-0.8.2/static.js'
 
 const LABELS = { en: 'English', zh: '中文' }
 const short = (tag) => String(tag || '').toLowerCase().split('-')[0]
